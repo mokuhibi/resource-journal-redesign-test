@@ -15,7 +15,7 @@ const SnorlaxRating=(()=>{
   "ワカクサ本島EX":[0,466,605,675,790,905,1170,1379,1619,1719,1757,2007,2182,2291,2406,2411,2639,2771,2880,3299,3383,3402,3848,4049,4448,4513,4769,5040,5262,6794,6975,7039,7255,7616,13652],
   "シアンの砂浜EX":[0,466,605,675,790,905,1206,1447,1671,1796,1968,2196,2326,2458,2683,3188,3350,3533,3638,3866,4027,4291,4626,5160,5460,5722,5905,6239,6491,8343,9530,9601,9694,11255,29112]
  };
- const categories=[['ノーマル','🔴',5],['スーパー','🔵',5],['ハイパー','🟡',5],['マスター','🟣',20]];
+ const categories=[['ノーマル','normal',5],['スーパー','super',5],['ハイパー','hyper',5],['マスター','master',20]];
  const ranks=categories.flatMap(([name,icon,n])=>Array.from({length:n},(_,i)=>({name:name+' '+(i+1),icon})));
  function cumulative(field,rank){
   return Object.hasOwn(rewards,field)&&Number.isInteger(rank)&&rank>=0&&rank<ranks.length
@@ -45,29 +45,48 @@ const SnorlaxRating=(()=>{
   const entry={id:newId,datetime:date.toISOString(),method:'other',otherKind:'unclassified',memo:'カビゴン評価：'+ranks[rank].name+'（'+F.info(field).name+'）',amount:Math.max(0,delta),snorlaxRating:{field,rank}};
   return {records:[...next,entry],delta};
  }
+ function rankLabel(control,rank,fallback=''){
+  control.replaceChildren();
+  if(rank){
+   const icon=el('img');
+   icon.src='assets/snorlax-rating/'+rank.icon+'.svg';icon.alt='';icon.width=22;icon.height=22;
+   control.append(icon);
+  }
+  control.append(el('span',rank?.name??fallback));
+ }
  function render(root,date,field){
   const box=el('section',undefined,'record-rating');
   box.append(el('h2','カビゴン評価'));
-  const row=el('div',undefined,'record-rating-controls'),select=el('select');
+  const row=el('div',undefined,'record-rating-controls');
   const supported=Object.hasOwn(rewards,field),week=F.week(C.gameDay(date));
-  const saved=linked(state.shardRecords,week,field).at(-1)?.snorlaxRating.rank;
-  select.setAttribute('aria-label','カビゴン評価');
-  select.add(new Option(supported?'評価を選択':'フィールドを選択',''));
-  ranks.forEach((rank,i)=>select.add(new Option(rank.icon+'　'+rank.name,String(i))));
-  select.disabled=!supported;select.value=saved??'';
+  let selected=linked(state.shardRecords,week,field).at(-1)?.snorlaxRating.rank;
+  const picker=button('',()=>AppPanels.open('カビゴン評価',body=>{
+   const list=el('div',undefined,'record-rating-list');
+   ranks.forEach((rank,i)=>{
+    const option=button('',()=>AppPanels.close(()=>{
+     selected=i;rankLabel(picker,rank);update();
+    }),'record-rating-choice');
+    rankLabel(option,rank);
+    option.setAttribute('aria-pressed',String(i===selected));list.append(option);
+   });
+   body.append(list);
+  }),'record-rating-choice');
+  picker.setAttribute('aria-haspopup','dialog');
+  picker.disabled=!supported;
+  rankLabel(picker,ranks[selected],supported?'評価を選択':'フィールドを選択');
   const add=button('⇧',async()=>{
    if(add.disabled)return;
    const current=recordDate();
    // A date change can invalidate a selection made before the clock crossed 04:00.
    if(C.gameDay(current)!==C.gameDay(date)||FieldHistoryUI.field(current)!==field){renderRecord();return;}
-   const result=change(state.shardRecords,current,field,Number(select.value),uid());
+   const result=change(state.shardRecords,current,field,selected,uid());
    if(result.records===state.shardRecords)return;
    if(result.delta<0&&!confirm('この週の'+F.info(field).name+'のカビゴン評価報酬を'+(-result.delta).toLocaleString('ja-JP')+'個減らしますか？'))return;
    await commit({...state,shardRecords:result.records},'カビゴン評価を記録しました。');
   },'record-overview-circle');
   add.setAttribute('aria-label','カビゴン評価を記録');
-  const update=()=>{add.disabled=!supported||select.value==='';};select.onchange=update;update();
-  row.append(select,add);box.append(row);root.append(box);
+  const update=()=>{add.disabled=!supported||selected===undefined;};update();
+  row.append(picker,add);box.append(row);root.append(box);
  }
  return {cumulative,change,render};
 })();

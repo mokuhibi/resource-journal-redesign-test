@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="128 69 22 22" fill="none">
+  <path d="M129 80C129 74.4772 133.477 70 139 70V70C144.523 70 149 74.4772 149 80V80H129V80Z" fill="#4CACE6" />
+  <path d="M149 80C149 85.5228 144.523 90 139 90C133.477 90 129 85.5228 129 80C129 74.4772 133.477 70 139 70C144.523 70 149 74.4772 149 80Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M139 84C141.209 84 143 82.2091 143 80C143 77.7909 141.209 76 139 76C136.791 76 135 77.7909 135 80C135 82.2091 136.791 84 139 84Z" fill="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M143 80H147.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M130 80H134.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M148.364 74.5357L148.162 74.7377L145.637 77.2631M142.101 73.7275L144.828 71.0001" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M142 73.8286L145.536 77.3641" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M144.829 71L148.364 74.5355" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <rect x="143.414" y="73.8286" width="2" height="3" transform="rotate(-45 143.414 73.8286)" fill="#ED6660" />
+  <path d="M130 74.5357L130.202 74.7377L132.728 77.2631M136.263 73.7275L133.536 71.0001" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M136.364 73.8286L132.829 77.3641" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M133.536 71L130 74.5355" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <rect width="2" height="3" transform="matrix(-0.707107 -0.707107 -0.707107 0.707107 134.95 73.8286)" fill="#ED6660" />
+</svg>

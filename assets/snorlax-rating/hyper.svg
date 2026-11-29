@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="129 109 22 22" fill="none">
+  <path d="M130 121C130 115.477 134.477 111 140 111V111C145.523 111 150 115.477 150 121V121H130V121Z" fill="#666263" />
+  <path d="M135 113V119" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#FFE067" />
+  <path d="M146 113V119" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#FFE067" />
+  <path d="M150 120C150 125.523 145.523 130 140 130C134.477 130 130 125.523 130 120C130 114.477 134.477 110 140 110C145.523 110 150 114.477 150 120Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M140 124C142.209 124 144 122.209 144 120C144 117.791 142.209 116 140 116C137.791 116 136 117.791 136 120C136 122.209 137.791 124 140 124Z" fill="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M144 120H148.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M131 120H135.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M147 113V119" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M133 113V119" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M144 111V119" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M144 111V119" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+  <path d="M136 111V119" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="black" />
+</svg>
