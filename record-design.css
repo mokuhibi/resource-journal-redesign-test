@@ -260,8 +260,8 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #record-main-view #action-skills>h2.record-subheading::before{top:9px;width:5px;height:28px;border-radius:0;background:#ff7d61}
 #record #action-skills .pokemon-section-name{color:#ff7d61;font-weight:700}
 #record #action-skills .pokemon-section-count{margin-left:auto;font-size:18px;color:#777;white-space:nowrap}
-#record #action-skills .pokemon-figma-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:end;min-width:0;padding:0 0 10px;border-bottom:1px solid var(--record-line);background:#fffcf6}
-#record #action-skills .pokemon-figma-row:is(.figma-copy,.figma-lucky-shards),#record #action-skills .pokemon-figma-row:not(.figma-mew):not(.figma-delibird):not(.figma-copy):not(.figma-random-shards):not(.figma-lucky-shards){margin-right:-16px}
+#record #action-skills .pokemon-figma-row{--reward-circle:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:end;min-width:0;padding:0 0 10px;border-bottom:1px solid var(--record-line);background:#fffcf6}
+#record #action-skills .pokemon-figma-row.figma-copy{margin-right:-16px}
 #record #action-skills .pokemon-figma-identity{display:grid;grid-template-columns:minmax(0,1fr) 40px;grid-template-rows:40px 20px;align-items:center;min-width:0;max-width:170px;padding-top:10px;transform:translateX(-6px)}
 #record #action-skills .pokemon-figma-words{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:5px;align-self:start;min-width:0;line-height:1.2;transform:translateY(5px)}
 #record #action-skills .pokemon-figma-words strong{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -272,9 +272,9 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .pokemon-figma-skill>span:last-child{padding:1px 5px;border:1px solid #bfbfbf;border-radius:10px;background:#fefefe}
 #record #action-skills .pokemon-figma-candy,#record #action-skills .pokemon-figma-action{display:grid;place-items:center;flex:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1px solid #bfbfbf;border-radius:50%;box-shadow:0 1px 0 #888;background:#fefefe;color:#555;cursor:pointer}
 #record #action-skills .pokemon-figma-candy{grid-column:2;grid-row:1/-1;align-self:end;margin:0}
-#record #action-skills .pokemon-figma-candy>.pokemon-figma-icon,#record #action-skills .pokemon-figma-action>.pokemon-figma-icon{display:block;width:27px;height:27px;background:currentColor;mask-size:contain;mask-position:center;mask-repeat:no-repeat}
+#record #action-skills .pokemon-figma-candy>.pokemon-figma-icon,#record #action-skills .pokemon-figma-action>.pokemon-figma-icon{display:block;width:27px;height:27px;background:var(--skill-color,currentColor);mask-size:contain;mask-position:center;mask-repeat:no-repeat}
 #record #action-skills .pokemon-figma-candy>.pokemon-figma-icon{background:var(--pokemon-type-color,#555);mask-image:url('assets/record-pokemon/candy.svg')}
-#record #action-skills .pokemon-figma-controls{display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:40px}
+#record #action-skills .pokemon-figma-controls{display:flex;align-items:end;justify-content:flex-start;min-width:0;min-height:40px}
 #record #action-skills .pokemon-figma-row:not(.figma-mew):not(.figma-delibird):not(.figma-copy)>.pokemon-figma-controls{justify-content:flex-end;padding-right:4px}
 #record #action-skills .pokemon-figma-row .pokemon-figma-action:not(:disabled){background:#fefefe;color:#555;border-color:#bfbfbf}
 #record #action-skills .pokemon-figma-row .pokemon-figma-candy:not(:disabled){background:#fefefe;color:#555;border-color:#bfbfbf}
@@ -337,15 +337,10 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .pokemon-figma-controls .shard-lucky-actions{display:flex;gap:3px}
 #record #action-skills .pokemon-figma-controls .shard-lucky-actions button{min-width:34px;min-height:40px;padding:2px;font-size:11px}
 #record #action-skills .pokemon-figma-controls .shard-amount-option button{min-width:64px;padding:3px 8px;border:1px solid #bfbfbf;border-radius:20px;box-shadow:0 1px 0 #888;background:#fefefe;font-size:15px;font-weight:700}
-#record #action-skills .figma-lucky-shards{padding-bottom:20px}
-#record #action-skills .figma-lucky-shard-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;margin-top:10px;padding:0 4px}
-#record #action-skills .figma-lucky-shard-choice{display:flex;align-items:center;justify-content:flex-end;gap:24px;min-width:0;min-height:50px}
-#record #action-skills .figma-lucky-shard-choice strong{color:#555;font-size:15px;font-weight:700;white-space:nowrap}
-#record #action-skills .figma-lucky-shards .pokemon-figma-action>.pokemon-figma-icon{background:#ffbd00}
-#record #action-skills .figma-lucky-shards .pokemon-figma-action[data-skill-svg]>.pokemon-figma-icon{background:var(--skill-svg) center/contain no-repeat}
-@media(max-width:359px){#record #action-skills .figma-lucky-shard-choices{column-gap:10px}#record #action-skills .figma-lucky-shard-choice{gap:10px}#record #action-skills .figma-copy:not([data-selected-source]) .copy-targets{column-gap:10px}}
-@media(max-width:359px){#record #action-skills .pokemon-figma-row:is(.figma-copy,.figma-lucky-shards),#record #action-skills .pokemon-figma-row:not(.figma-mew):not(.figma-delibird):not(.figma-copy):not(.figma-random-shards):not(.figma-lucky-shards){margin-right:-6px}}
-@media(max-width:359px){#record #action-skills .pokemon-figma-row{column-gap:6px}#record #action-skills .pokemon-figma-identity{grid-template-columns:minmax(0,1fr) 36px}#record #action-skills .pokemon-figma-candy,#record #action-skills .pokemon-figma-action{width:36px;min-width:36px;height:36px;min-height:36px}#record #action-skills .pokemon-figma-body .activation-targets{gap:6px 5px;padding:0 2px}#record #action-skills .pokemon-figma-body .activation-targets .record-row-content>strong{font-size:10px}#record #action-skills .pokemon-figma-body .activation-targets .record-row-content>strong>span:last-child{display:block}#record #action-skills .pokemon-figma-body .activation-targets .mew-actions{gap:2px}#record #action-skills .pokemon-figma-body .activation-targets .mew-actions button{width:36px;min-width:36px;height:36px;min-height:36px}}
+#record #action-skills .figma-lucky-shard-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;justify-items:end;margin:20px 4px 10px 0}
+@media(max-width:359px){#record #action-skills .figma-copy:not([data-selected-source]) .copy-targets{column-gap:10px}}
+@media(max-width:359px){#record #action-skills .pokemon-figma-row.figma-copy{margin-right:-6px}}
+@media(max-width:359px){#record #action-skills .pokemon-figma-row{--reward-circle:36px;column-gap:6px}#record #action-skills .pokemon-figma-identity{grid-template-columns:minmax(0,1fr) 36px}#record #action-skills .pokemon-figma-candy,#record #action-skills .pokemon-figma-action{width:36px;min-width:36px;height:36px;min-height:36px}#record #action-skills .pokemon-figma-body .activation-targets{gap:6px 5px;padding:0 2px}#record #action-skills .pokemon-figma-body .activation-targets .record-row-content>strong{font-size:10px}#record #action-skills .pokemon-figma-body .activation-targets .record-row-content>strong>span:last-child{display:block}#record #action-skills .pokemon-figma-body .activation-targets .mew-actions{gap:2px}#record #action-skills .pokemon-figma-body .activation-targets .mew-actions button{width:36px;min-width:36px;height:36px;min-height:36px}}
 
 /* 完成見本：ミュウ基本（Lv.1〜5／Lv.6以上）。既存の獲得数ボタンを同じ円形の位置に置く。 */
 #record #action-skills .figma-mew .activation-targets{column-gap:40px;row-gap:10px;margin-top:10px}
@@ -388,10 +383,39 @@ body .tabs .tab-icon{width:12px;height:12px}
 /* ランダムかけら：従来の入力・保存フォームを、完成見本の右側の入力欄と丸ボタンに収める。 */
 #record #action-skills .figma-random-shards{min-height:80px;align-items:end}
 #record #action-skills .figma-random-shards .pokemon-figma-controls{justify-content:flex-end}
-#record #action-skills .figma-random-shards .shard-skill-form{gap:10px}
-#record #action-skills .figma-random-shards .shard-skill-form input{width:60px;height:32px;min-height:32px;font-size:11px;padding:3px 5px;border-radius:0}
-#record #action-skills .figma-random-shards .shard-skill-form button{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border:1px solid #bfbfbf;border-radius:50%;box-shadow:0 1px 0 #888;background:#fefefe}
-#record #action-skills .figma-random-shards .shard-skill-form button>.pokemon-figma-icon{display:block;width:25px;height:25px;margin:auto;background:#f5bd00;mask:url('assets/record-pokemon/stone.svg') center/contain no-repeat}
+#record #action-skills .figma-random-shards .shard-skill-form{display:flex;gap:5px;align-items:center;padding-left:10px;border-radius:24px;background:#fefefe}
+#record #action-skills .figma-random-shards .shard-skill-form input{width:65px;height:30px;min-height:30px;padding:3px 5px;border:1px solid #bfbfbf;border-radius:16px;box-shadow:0 1px 0 #888;font-size:12px;text-align:center}
+#record #action-skills .figma-random-shards .shard-skill-form input::placeholder{color:#777;font-size:8px}
+#record #action-skills .figma-random-shards .shard-skill-form button.pokemon-figma-action{width:var(--reward-circle);min-width:var(--reward-circle);height:var(--reward-circle);min-height:var(--reward-circle);padding:0;border:1px solid #bfbfbf;border-radius:50%;box-shadow:0 1px 0 #888;background:#fefefe}
+#record #action-skills .figma-random-shards .shard-skill-form button>.pokemon-figma-icon{width:24px;height:24px}
+#record #action-skills .pokemon-figma-row :is(.mew-actions,.shard-fixed-option,.figma-lucky-shard-choices) button.pokemon-figma-reward{
+ display:flex;align-items:center;justify-content:flex-end;gap:6px;width:auto;min-width:0;height:var(--reward-circle);min-height:var(--reward-circle);
+ margin:0;padding:0 0 0 9px;border:0;border-radius:24px;box-shadow:none;background:#fefefe;color:#555;font-size:15px;font-weight:700;white-space:nowrap
+}
+#record #action-skills .pokemon-figma-controls .shard-fixed-option .pokemon-figma-reward,
+#record #action-skills .figma-lucky-shard-choices .pokemon-figma-reward{width:120px;max-width:100%}
+#record #action-skills .figma-lucky-shard-choices button.pokemon-figma-reward:first-child{justify-self:end;transform:translateX(-13px)}
+#record #action-skills .pokemon-figma-reward-amount{font-variant-numeric:tabular-nums}
+#record #action-skills .pokemon-figma-reward-face{
+ display:grid;place-items:center;flex:none;width:var(--reward-circle);height:var(--reward-circle);
+ border:1px solid #bfbfbf;border-radius:50%;box-shadow:0 1px 0 #888;background:#fefefe
+}
+#record #action-skills .pokemon-figma-reward-face>.pokemon-figma-icon{
+ display:block;width:24px;height:24px;background:var(--skill-color);mask-size:contain;mask-position:center;mask-repeat:no-repeat
+}
+#record #action-skills .pokemon-figma-reward-face[data-icon=flame]>.pokemon-figma-icon{width:20px;height:20px}
+#record #action-skills .figma-mew:not(.figma-mew-random,.figma-mew-metronome-expanded) .activation-targets{column-gap:clamp(8px,5vw,20px);padding-inline:4px}
+#record #action-skills .figma-mew:not(.figma-mew-random,.figma-mew-metronome-expanded) .mew-actions{gap:10px}
+#record #action-skills .figma-mew:not(.figma-mew-random,.figma-mew-metronome-expanded) .candy-target-row:nth-child(odd){padding-right:10px}
+#record #action-skills .figma-mew .mew-actions .pokemon-figma-reward{font-size:20px}
+#record #action-skills .figma-mew-metronome:not(.figma-mew-metronome-expanded) .activation-targets .candy-target-row{grid-template-rows:27px var(--reward-circle)}
+#record #action-skills .figma-mew-metronome:not(.figma-mew-metronome-expanded) .record-row-content{display:flex;align-items:center;gap:4px}
+#record #action-skills .figma-mew-metronome .record-row-content .figma-metronome-switch{margin-left:auto;width:26px;min-width:26px;height:22px;min-height:22px;font-size:16px}
+@media(max-width:359px){
+ #record #action-skills .figma-mew:not(.figma-mew-random,.figma-mew-metronome-expanded) .mew-actions{gap:4px}
+ #record #action-skills .figma-mew .mew-actions button.pokemon-figma-reward{gap:3px;padding-left:4px}
+ #record #action-skills .figma-lucky-shard-choices button.pokemon-figma-reward:first-child{transform:translateX(-2px)}
+}
 /* スキルコピーで「きょううん」を選んだ画面2。Lv別の既存報酬値を表示する。 */
 #record #action-skills .figma-copy-lucky{min-height:220px;align-content:start}
 #record #action-skills .figma-copy-lucky .pokemon-figma-controls{justify-content:flex-end}

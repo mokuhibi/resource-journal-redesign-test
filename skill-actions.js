@@ -63,11 +63,11 @@ const SkillActions=(()=>{
  function mewMetronome(card,p,draft){
   const row=card.closest('.pokemon-figma-row'),expanded=draft.metronomeView===2,team=currentTeam();row.classList.add('figma-mew-metronome');
   if(expanded){row.classList.add('figma-mew-metronome-expanded');const controls=row.querySelector('.pokemon-figma-controls'),target=team[(draft.metronomeTarget||1)-1];controls.append(el('span',target?candyMap[target.species]:'','figma-metronome-target'));const back=button('',()=>{draft.metronomeView=1;render();},'pokemon-figma-action');back.dataset.icon='back';back.setAttribute('aria-label','画面1に戻る');back.append(el('span',undefined,'pokemon-figma-icon'));controls.append(back);}
-  const values=expanded?[...C.mewAmounts(eventSkill(p).effectiveLevel)].reverse():[1],grid=targets(card,p,(target,base)=>{const shardAmount=Number(draft.shards||0),present=expanded&&shardAmount===0;return save(p,{target,candy:base,shards:shardAmount||'',...(present?{mewPresentCandy:4,outcome:'skill_20'}:shardAmount?{outcome:'dream_shard_s'}:{})});},false,values);
+  const values=[...C.mewAmounts(eventSkill(p).effectiveLevel)].reverse(),grid=targets(card,p,(target,base)=>{const shardAmount=Number(draft.shards||0),present=expanded&&shardAmount===0;return save(p,{target,candy:base,shards:shardAmount||'',...(present?{mewPresentCandy:4,outcome:'skill_20'}:shardAmount?{outcome:'dream_shard_s'}:{})});},false,values);
   for(const [i,box] of [...grid.children].entries()){
    const actions=box.querySelector('.mew-actions');if(!actions)continue;
    if(expanded){const mark=el('span','4','figma-metronome-bonus');mark.hidden=Number(draft.shards||0)>0;box.insertBefore(mark,actions);}
-   else{const next=button('↓',()=>{draft.metronomeView=2;draft.metronomeTarget=i+1;render();},'figma-metronome-switch');next.setAttribute('aria-label',(i+1)+'番目の獲得先で追加報酬を記録');actions.prepend(next);}
+   else{const next=button('↓',()=>{draft.metronomeView=2;draft.metronomeTarget=i+1;render();},'figma-metronome-switch');next.setAttribute('aria-label',(i+1)+'番目の獲得先で追加報酬を記録');box.querySelector('.record-row-content').append(next);}
   }
   if(expanded)grid.append(field('ゆめのかけら',draft.shards,v=>{draft.shards=v;for(const mark of grid.querySelectorAll('.figma-metronome-bonus'))mark.hidden=Number(v)>0;}));
  }
@@ -124,7 +124,9 @@ const SkillActions=(()=>{
   const grid=el('div',undefined,'record-slots activation-targets'),defaults=zero?[4]:C.mewAmounts(eventSkill(p).effectiveLevel),values=amounts||(p.species==='ミュウ'&&card.closest('.pokemon-figma-row')?[...defaults].reverse():defaults);grid.dataset.optionCount=String(values.length);
   currentTeam().forEach((q,i)=>{const box=el('div',undefined,'help-card candy-target-row'),content=el('span',undefined,'record-row-content'),name=q?candyMap[q.species]:'未設定',label=el('strong');
    if(q&&name.endsWith('のアメ')){const base=name.slice(0,-3);label.append(el('span',base),el('span','のアメ'));label.classList.add('split-candy-name');}else label.textContent=name;
-   content.append(label);box.append(el('small',i===0?'1R':String(i+1)),content);if(shardField){const input=shardField(i+1);input.disabled=!q;box.append(input);}const actions=el('div',undefined,'mew-actions');for(const amount of values){const b=button('',()=>recordTarget(i+1,amount));b.disabled=!q;b.setAttribute('aria-label',(i===0?'1R':String(i+1))+' '+name+'を'+amount+'個記録');if(p.species==='ミュウ'&&!zero){b.classList.add('pokemon-figma-mew-amount');setSkillIcon(b,p,true);b.style.setProperty('--skill-icon',`url("assets/record-pokemon/${b.dataset.icon}.svg")`);b.append(el('span',undefined,'pokemon-figma-icon'),el('span',String(amount),'pokemon-figma-amount'));}else b.textContent=String(amount);actions.append(b);}box.append(actions);grid.append(box);});
+   content.append(label);box.append(el('small',i===0?'1R':String(i+1)),content);if(shardField){const input=shardField(i+1);input.disabled=!q;box.append(input);}const actions=el('div',undefined,'mew-actions');for(const amount of values){const b=button('',()=>recordTarget(i+1,amount));b.disabled=!q;b.setAttribute('aria-label',(i===0?'1R':String(i+1))+' '+name+'を'+amount+'個記録');if(p.species==='ミュウ'&&!zero){if(card.closest('.figma-mew:not(.figma-mew-random,.figma-mew-metronome-expanded)')){
+    rewardButton(b,String(amount),'flame','#ffbb55');
+   }else{b.classList.add('pokemon-figma-mew-amount');setSkillIcon(b,p,true);b.style.setProperty('--skill-icon',`url("assets/record-pokemon/${b.dataset.icon}.svg")`);b.append(el('span',undefined,'pokemon-figma-icon'),el('span',String(amount),'pokemon-figma-amount'));}}else b.textContent=String(amount);actions.append(b);}box.append(actions);grid.append(box);});
   if(zero){const box=el('div',undefined,'help-card candy-target-row skill-only-target'),actions=el('div',undefined,'mew-actions');actions.append(button('スキルのみ',()=>recordTarget(6,0)));box.append(actions);grid.append(box);}card.append(grid);return grid;
  }
  function setupGuide(root){
@@ -200,6 +202,56 @@ const SkillActions=(()=>{
   const [icon,color]=skillAppearance(p);button.dataset.icon=icon;button.style.setProperty('--skill-color',color);
   if(icon.startsWith('skill-')){button.dataset.skillSvg='true';button.style.setProperty('--skill-svg',`url("assets/record-pokemon/${small&&['skill-support','skill-boost-electric'].includes(icon)?icon+'-small':icon}.svg")`);}
  }
+ function rewardButton(button,amount,icon,color='#ffbd00'){
+  button.classList.add('pokemon-figma-reward');
+  button.dataset.rewardAmount=amount;
+  const face=el('span',undefined,'pokemon-figma-reward-face');
+  face.dataset.icon=icon;
+  face.style.setProperty('--skill-color',color);
+  face.append(el('span',undefined,'pokemon-figma-icon'));
+  button.replaceChildren(el('span',amount,'pokemon-figma-reward-amount'),face);
+ }
+ const luckyButtons=new WeakMap();
+ function renderShardControls(original,row,controls,body,p){
+  original.classList.add('pokemon-figma-shard');
+  const mode=SK.shardMode(p);
+  if(mode==='random'){
+   row.classList.add('figma-random-shards');
+   const form=original.querySelector('.shard-skill-form'),submit=form?.querySelector('button[type="submit"]');
+   if(submit){
+    form.querySelector('input[data-pokemon]').placeholder='ゆめのかけら';
+    submit.dataset.icon='stone';
+    submit.style.setProperty('--skill-color','#ffbd00');
+    submit.classList.add('pokemon-figma-action');
+    submit.setAttribute('aria-label',mainSkillText(p)+'を記録');
+    submit.replaceChildren(el('span',undefined,'pokemon-figma-icon'));
+   }
+  }else if(mode==='lucky'){
+   row.classList.add('figma-lucky-shards');
+   const actions=luckyButtons.get(original)||[...original.querySelectorAll('.shard-lucky-actions button')];
+   luckyButtons.set(original,actions);
+   const choices=el('div',undefined,'figma-lucky-shard-choices');
+   for(const button of actions){
+    const amount=button.dataset.rewardAmount??button.textContent;
+    if(amount==='スキルのみ'){
+     button.dataset.rewardAmount=amount;
+     button.classList.add('pokemon-figma-action');
+     setSkillIcon(button,p);
+     button.replaceChildren(el('span',undefined,'pokemon-figma-icon'));
+     controls.append(button);
+    }else{
+     rewardButton(button,amount,'stone');
+     choices.append(button);
+    }
+   }
+   if(choices.childElementCount)body.append(choices);
+  }else{
+   for(const button of original.querySelectorAll('.shard-fixed-option button')){
+    rewardButton(button,button.dataset.rewardAmount??button.textContent,'stone');
+   }
+  }
+  controls.append(original);
+ }
  function pokemonHeading(p,slot){
   const head=el('div',undefined,'pokemon-figma-identity'),words=el('div',undefined,'pokemon-figma-words'),badge=el('span',undefined,'pokemon-figma-skill');
   words.append(el('strong',p.nickname?.trim()||C.speciesName(p.species)),el('small',C.speciesName(p.species)));
@@ -224,7 +276,8 @@ const SkillActions=(()=>{
     if(copies(p)){const selected=drafts.get(p.id)?.sourceId,source=copySources(p).find(q=>q.id===selected);if(selected){const b=button('',()=>{drafts.get(p.id).sourceId='';render();},'pokemon-figma-action');row.dataset.selectedSource='true';b.type='button';b.dataset.icon='back';b.setAttribute('aria-label','コピー先の選択に戻る');b.append(el('span',undefined,'pokemon-figma-icon'));controls.append(b);}if(source){const badge=row.querySelector('.pokemon-figma-skill');setSkillIcon(badge,source,true);if(!effect(source)){const action=button('',()=>saveActivation(p,source),'pokemon-figma-action');action.type='button';setSkillIcon(action,source);action.setAttribute('aria-label',mainSkillText(source)+'を記録');action.append(el('span',undefined,'pokemon-figma-icon'));controls.append(action);}}}
    }
    else if(p.species!=='ミュウ'&&!copies(p)&&!metronome(p)&&SummaryExtras.shardVisible('skill')&&SK.shardMode(p)){
-    const original=shardRows.find(n=>n.querySelector('.shard-record-name small')?.textContent===recordPosition(slot));if(original){original.classList.add('pokemon-figma-shard');if(SK.shardMode(p)==='random'){row.classList.add('figma-random-shards');const submit=original.querySelector('.shard-skill-form button[type="submit"]');if(submit){submit.textContent='';submit.dataset.icon='stone';submit.classList.add('pokemon-figma-action');submit.setAttribute('aria-label',mainSkillText(p)+'を記録');submit.append(el('span',undefined,'pokemon-figma-icon'));}}else if(SK.shardMode(p)==='lucky'){row.classList.add('figma-lucky-shards');const choices=el('div',undefined,'figma-lucky-shard-choices');for(const b of original.querySelectorAll('.shard-lucky-actions button')){const amount=b.textContent;b.textContent='';b.classList.add('pokemon-figma-action');if(amount==='スキルのみ')setSkillIcon(b,p);else b.dataset.icon='stone';b.append(el('span',undefined,'pokemon-figma-icon'));if(amount==='スキルのみ')controls.append(b);else{const choice=el('div',undefined,'figma-lucky-shard-choice');choice.append(el('strong',amount),b);choices.append(choice);}}body.append(choices);}controls.append(original);}
+    const original=shardRows.find(n=>n.querySelector('.shard-record-name small')?.textContent===recordPosition(slot));
+    if(original)renderShardControls(original,row,controls,body,p);
    }
    else if(SK.find(key)){const b=button('',()=>saveActivation(p),'pokemon-figma-action');b.type='button';setSkillIcon(b,p);b.setAttribute('aria-label',mainSkillText(p)+'を記録');b.append(el('span',undefined,'pokemon-figma-icon'));controls.append(b);}
    root.append(row);
