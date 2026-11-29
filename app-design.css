@@ -1,7 +1,6 @@
 /* 確定済み記録タブの暖色デザインを残りの画面へ展開。
    記録タブの局所スタイルとカテゴリー色、表示条件には触れない。 */
 body:has(#record[hidden]){background:#fbf8ee}
-body:has(#record[hidden]) .app{padding-left:16px;padding-right:16px}
 :is(#summary,#shards,#team,#history,#settings){--accent:#695322;--edge:#c9c8bc;--tint:#eee7d5;color:#24251f}
 :is(#summary,#shards,#team,#history,#settings) :is(.help,.mew,.delibird,.shards):not([data-source]){--accent:#695322;--edge:#c9c8bc;--tint:#eee7d5}
 :is(#summary,#shards,#team,#history,#settings) :is(.card,.hero){background:#fff;border:0;border-radius:16px;box-shadow:inset 0 0 0 1px #d4d1c4;padding:16px;margin-bottom:16px}
@@ -76,20 +75,9 @@ body:has(#record[hidden]) .app{padding-left:16px;padding-right:16px}
 :is(.range-dialog,.period-picker-dialog,#history-editor) button[type=submit]{min-height:48px;color:#fff;background:#695322;border-color:#695322}
 .period-picker-dialog [aria-pressed=true]{background:#e8d9ae;border-color:#ad9254;color:#51401b}
 #history-edit-form>.section-head{background:#fffefa}
-/* ナビの寸法・並びを保ち、記録タブと同じ選択色を全画面で使う。 */
-body:has(#record[hidden]) .tabs{background:#fffcf1;border-top-color:#dfd2a5}
-body:has(#record[hidden]) .tabs button{color:#725619;min-height:44px}
-body:has(#record[hidden]) .tabs [aria-current=page]{color:#51401b;background:#e8d9ae;border-color:#ad9254}
-
-/* アプリ名の階層も記録タブに合わせる。記録側の指定はそのまま。 */
-body:has(#record[hidden]) .app>header{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:center;margin:0 0 20px;padding:8px 0 20px;border-bottom:1px solid #e4e3da}
-body:has(#record[hidden]) .app>header .series-icon{display:block;grid-column:1;grid-row:1/3;width:44px;height:44px;object-fit:contain}
-body:has(#record[hidden]) .app>header h1{grid-column:2;grid-row:1;font-size:20px;font-weight:700;line-height:1.4;letter-spacing:0;margin:0;color:#725619}
-body:has(#record[hidden]) .app>header small{grid-column:2;grid-row:2;font-size:10px;line-height:1.5;letter-spacing:1.6px;color:#756027}
 :is(#summary,#shards) .overview-header>.hero>.total{font-size:clamp(28px,8.2vw,34px);line-height:1.2;color:#20221c}
 :is(#summary,#shards) .overview-header .total .quantity-number{font-size:inherit;font-weight:700}
 :is(#summary,#shards) .overview-header .total .quantity-unit{font-size:13px;color:#5c6056}
-@media(max-width:360px){body:has(#record[hidden]) .app>header{column-gap:8px}body:has(#record[hidden]) .app>header h1{font-size:18px}}
 
 /* バックアップの保存・復元は同寸法で横並び。処理は既存のまま。 */
 #settings .backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -324,7 +312,7 @@ body:has(#record[hidden]) .app>header small{grid-column:2;grid-row:2;font-size:1
 
 /* 履歴の詳細はカード内で展開せず、下部の全幅パネルで表示。 */
 #history #history-list .history-footer>.history-detail-button{width:33.333%;min-height:44px;padding:8px 0;margin:0;background:none;border:0;box-shadow:none;color:#695322;font-size:12px;font-weight:500;white-space:nowrap}
-#history-details-panel{--detail-color:var(--resource-candy);--detail-bg:var(--resource-candy-bg);position:fixed;inset:auto 0 var(--history-nav-height,80px);margin:0 auto;width:100%;max-width:640px;max-height:calc(100dvh - var(--history-nav-height,80px) - 12px);padding:0;border:1px solid var(--detail-color);border-radius:16px 16px 0 0;background:#fffdf7;color:#51401b;overflow:hidden;box-sizing:border-box}
+#history-details-panel{--detail-color:var(--resource-candy);--detail-bg:var(--resource-candy-bg);position:fixed;inset:auto 0 var(--app-dock-height);margin:0 auto;width:100%;max-width:640px;max-height:calc(100dvh - var(--app-dock-height) - env(safe-area-inset-top,0px) - 12px);padding:0;border:1px solid var(--detail-color);border-radius:16px 16px 0 0;background:#fffdf7;color:#51401b;overflow:hidden;box-sizing:border-box}
 #history-details-panel[open]{display:flex;flex-direction:column;animation:history-panel-in 160ms ease-out}
 #history-details-panel[data-category=shards]{--detail-color:var(--resource-shard);--detail-bg:var(--resource-shard-bg)}
 #history-details-panel::backdrop{background:#342b204d}

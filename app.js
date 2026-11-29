@@ -443,4 +443,9 @@ SaveFeedback.init();
 if(typeof TextClear!=='undefined')TextClear.init();
 
 }
+// No per-tab spacers: reserve the measured height of both fixed rows, including the safe area.
+const appDock=$('app-dock');
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{
+ document.documentElement.style.setProperty('--app-dock-height',Math.ceil(appDock.getBoundingClientRect().height)+'px');
+}).observe(appDock);
 boot();

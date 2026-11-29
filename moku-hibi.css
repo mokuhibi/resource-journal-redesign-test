@@ -35,10 +35,6 @@ body:has(:is(#record,#sleep,#summary,#shards,#history,#team,#settings):not([hidd
 #summary .candy-values .help,#summary .legend .help{color:var(--source-help)}
 #history .card.help .history-head .history-method{color:var(--source-help)}
 #history .card:is(.mew,.delibird) .history-head .history-method{color:var(--source-skills)}
-body .tabs [data-tab=summary][aria-current=page]{color:color-mix(in srgb,var(--resource-candy) 65%,var(--mh-text))}
-body .tabs [data-tab=summary][aria-current=page]:before{background:var(--resource-candy)}
-body .tabs [data-tab=shards][aria-current=page]{color:color-mix(in srgb,var(--resource-shard) 65%,var(--mh-text))}
-body .tabs [data-tab=shards][aria-current=page]:before{background:var(--resource-shard)}
 :is(#record,#summary,#shards,#sleep,#history) :is(.total,.heading-total,.heading-count,.weekly-value,.capsule-total,.day-total) .quantity-number,
 :is(#record,#summary,#shards,#sleep,#history) :is(.total,.heading-total,.heading-count,.weekly-value,.capsule-total,.day-total),
 :is(#summary,#shards) :is(.summary-pie-percent,.summary-pie-amount),
@@ -50,10 +46,8 @@ body .tabs [data-tab=shards][aria-current=page]:before{background:var(--resource
 [data-source="candy-other"]{color:var(--source-other)}
 [data-source="candy-professor"]{color:var(--source-professor)}
 .sleep-get-dot{color:#d74d50;font-size:.65em;margin-right:.25em;vertical-align:middle}
-#record-professor-view,#history-professor-view{padding-bottom:calc(90px + env(safe-area-inset-bottom));}
 #record #record-view-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:16px!important}
 body:has(#record:not([hidden])) #notice:empty{min-height:0}
-body:has(#record:not([hidden])) .app>header{margin-bottom:6px}
 #record #record-view-switch>button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;width:100%;min-width:0;min-height:62px;padding:4px 1px;white-space:normal}
 #record #record-view-switch>button .tab-label{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;font-size:11px;line-height:1.25;white-space:normal;text-align:left}
 #record #record-view-switch>button .tab-icon{width:13px;height:13px;flex:none}
@@ -109,9 +103,6 @@ body:has(#record:not([hidden])) .app>header{margin-bottom:6px}
 .professor-history-card{margin-block:10px}
 @media(max-width:390px){.professor-history-card{padding:10px}}
 @media(max-width:340px){#record #record-view-switch>button{gap:2px}#record #record-view-switch>button .tab-label{font-size:10px}#record #record-view-switch>button .tab-icon{width:12px;height:12px}}
-body:has(:is(#record,#sleep,#summary,#shards,#history,#team,#settings):not([hidden])) .app{
- background:var(--mh-surface);max-width:var(--mh-content-width);min-height:100svh;padding-inline:var(--mh-gutter);box-shadow:var(--mh-shadow);
-}
 body .app>:is(#record,#sleep,#summary,#shards,#history,#team,#settings)>.editorial-page-title{font-size:var(--mh-title-size);color:var(--mh-text)}
 :is(#record,#sleep,#summary,#shards,#history,#team,#settings){--accent:var(--mh-accent);--edge:var(--mh-border);--tint:var(--mh-selected)}
 /* Text for acquisition methods and graph series keeps the existing category colours. */
@@ -137,9 +128,6 @@ body :is(#app-panel,.record-picker,#period-range-dialog,#team-picker,#history-ed
 :is(#sleep,#sleep-editor) .sleep-switch>button[aria-pressed=true],#team .team-switch>button[aria-selected=true]{color:var(--mh-accent)}
 :is(#summary,#shards,#history) .period-picker .period-quick-buttons>button[aria-pressed=true]:after,
 :is(#sleep,#sleep-editor) .sleep-switch>button[aria-pressed=true]:after,#team .team-switch>button[aria-selected=true]:after{background:var(--mh-accent)}
-body .tabs,body:has(#record[hidden]) .tabs{background:var(--mh-surface);border-color:var(--mh-border);padding-inline:var(--mh-space-xs)}
-body .tabs [aria-current=page],body:has(#record[hidden]) .tabs [aria-current=page]{color:var(--mh-accent)}
-body .tabs [aria-current=page]:before{background:var(--mh-accent)}
 body :is(dialog,#history-editor,#shard-editor,#team-picker,#history-details-panel,#image-preview-dialog,#app-panel){
  background:var(--mh-surface);color:var(--mh-text);border-color:var(--mh-border);border-radius:var(--mh-radius);box-shadow:var(--mh-shadow);font-family:var(--mh-font);
 }
@@ -291,10 +279,6 @@ body #notice .toast.record-error{background:var(--mh-error);color:#fff}
 
 body .text-clear-field>.text-clear-button{background:transparent!important;border:0!important;font-weight:400;color:var(--mh-muted)}
 
-.app>header .release-controls{position:absolute;right:0;top:0;display:flex;align-items:center;gap:2px;height:44px}
-.app>header .release-controls #app-version{position:static;min-width:46px;padding-inline:0}
-.app>header .release-controls #release-history-button{min-height:44px;padding:4px 2px}
-.app>header h1{max-width:calc(100% - 120px)}
 
 
 /* 空欄の案内と入力済み数値の配置を分離。画面ごとの重複指定を増やさない。 */
@@ -304,12 +288,11 @@ body :is(input[placeholder],textarea[placeholder]):placeholder-shown{text-align:
 body :is(input[type=text],input[type=search],input[type=email],input[type=url],input:not([type]),textarea):not(.comma-input):not([inputmode=numeric]):not([readonly]){text-align:left}
 
 /* Figma「01記録-01記録」: 共通ヘッダーと記録サブタブ。 */
-body .app>header{position:relative;display:block!important;box-sizing:border-box;width:calc(100% + 32px);height:50px;margin:0 0 0 -16px!important;padding:0 12px!important;border:0!important;border-bottom:2px solid #00c77a!important;background:#f2faf6}
-body .app>header .series-icon,body .app>header small{display:none}
-body .app>header h1{position:absolute;left:12px;top:10px;max-width:calc(100% - 156px);margin:0;color:#00bb70!important;font-size:16px!important;font-weight:700!important;line-height:24px;letter-spacing:0!important;white-space:nowrap}
-body .app>header .release-controls{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;align-items:flex-end;gap:1px;height:auto}
-body .app>header .release-controls #app-version{min-width:0;min-height:0;height:11px;margin:0;padding:0;border:0;background:none;color:#b4b4b4;font-size:8px;font-weight:500;line-height:11px;white-space:nowrap}
-body .app>header .release-controls #release-history-button{min-width:130px;min-height:16px;height:16px;margin:0;padding:0 8px;border:1px solid #9cdec0;border-radius:12px;background:#a6ebc6;color:#fff;font-size:8px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}
+body .app>.app-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;width:calc(100% + 2 * var(--mh-gutter));height:50px;margin:0 calc(-1 * var(--mh-gutter));padding:0 10px 0 12px;border-bottom:2px solid #00c77a;background:#f2faf6;font-family:var(--mh-font)}
+body .app>.app-header h1{max-width:none;margin:0;color:#00bb70;font-size:16px;font-weight:700;line-height:24px;letter-spacing:0;white-space:nowrap}
+body .app>.app-header .release-controls{position:static;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+body .app>.app-header .release-controls #app-version{position:static;min-width:0;min-height:0;height:11px;margin:0;padding:0;border:0;background:none;color:#b4b4b4;font-size:8px;font-weight:500;line-height:11px;white-space:nowrap}
+body .app>.app-header .release-controls #release-history-button{min-width:130px;min-height:16px;height:16px;margin:0;padding:0 8px;border:1px solid #9cdec0;border-radius:12px;background:#a6ebc6;color:#fff;font-size:8px;font-weight:700;line-height:14px;text-align:center;white-space:nowrap}
 #record #record-view-switch{box-sizing:border-box;width:calc(100% + 32px);height:50px;margin:0 0 12px -16px!important;border-bottom:2px solid #ededeb;background:#fff}
 #record #record-view-switch>button{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;box-sizing:border-box;height:48px;min-height:48px;margin:0;padding:0 0 0 14px!important;border:0;border-radius:0;background:none;box-shadow:none;color:#9b9b99;font-size:13px;font-weight:700;white-space:nowrap}
 #record #record-view-switch>button .tab-icon{display:none}
@@ -634,9 +617,24 @@ body[data-main-tab=team]{--main-tab-color:#FF7D61;--main-tab-bg:#FFF9F7}
 body[data-main-tab=bag]{--main-tab-color:#FFC12A;--main-tab-bg:#FFFCF4}
 body[data-main-tab=settings]{--main-tab-color:#CBCBCD;--main-tab-bg:#FCFCFD}
 body[data-main-tab]{background:var(--main-tab-bg)!important}
-body[data-main-tab] .app{min-height:100dvh;padding-bottom:calc(166px + env(safe-area-inset-bottom));background:var(--main-tab-bg)!important}
-body .tabs,body:has(#record[hidden]) .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(98px + env(safe-area-inset-bottom));max-width:840px;width:100vw;right:auto;left:0;transform:none;margin:auto;padding:7px 0 calc(7px + env(safe-area-inset-bottom));gap:0;border:0;border-top:2px solid #00c77a;background:#f2faf6;backdrop-filter:none}
-body .tabs button.has-tab-icon,body:has(#record[hidden]) .tabs button.has-tab-icon{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:29px 24px;align-content:start;justify-items:center;row-gap:3px;box-sizing:border-box;width:100%;height:70px;min-height:70px;margin:0;padding:0 1px;border:0;border-radius:0;background:none;box-shadow:none;font-size:12px;font-weight:700;color:var(--tab-color)!important;white-space:nowrap}
+:root{
+ --app-nav-height:98px;
+ --app-actions-height:51px;
+ --app-bottom-gap:12px;
+ --app-dock-height:calc(var(--app-actions-height) + var(--app-nav-height) + env(safe-area-inset-bottom,0px));
+ scroll-padding-bottom:calc(var(--app-dock-height) + var(--app-bottom-gap));
+}
+body[data-main-tab] main.app{
+ max-width:var(--mh-content-width);
+ min-height:100vh;
+ min-height:100dvh;
+ padding:env(safe-area-inset-top,0px) var(--mh-gutter) calc(var(--app-dock-height) + var(--app-bottom-gap));
+ background:var(--main-tab-bg)!important;
+}
+#app-dock{position:fixed;z-index:39;inset:auto 0 0;max-width:var(--mh-content-width);margin-inline:auto}
+
+#app-dock .tabs{position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:calc(var(--app-nav-height) + env(safe-area-inset-bottom,0px));width:100%;max-width:none;transform:none;margin:0;padding:7px 0 calc(7px + env(safe-area-inset-bottom));gap:0;border:0;border-top:2px solid #00c77a;background:#f2faf6;backdrop-filter:none}
+#app-dock .tabs button.has-tab-icon{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:29px 24px;align-content:start;justify-items:center;row-gap:3px;box-sizing:border-box;width:100%;height:70px;min-height:70px;margin:0;padding:0 1px;border:0;border-radius:0;background:none;box-shadow:none;font-size:12px;font-weight:700;color:var(--tab-color)!important;white-space:nowrap}
 body .tabs button[data-tab=record]{--tab-color:#FFA81B}
 body .tabs button[data-tab=analysis]{--tab-color:#00D3F3}
 body .tabs button[data-tab=team]{--tab-color:#FF7D61}
@@ -649,14 +647,13 @@ body .tabs button[data-tab=record]::after{content:'';grid-column:1;grid-row:2;al
 body .tabs button[aria-current=page] .tab-label{background:var(--tab-color);color:#fff}
 body .tabs button[aria-current=page]::before{content:none}
 body .tabs button:not(:last-child) .tab-label::after{content:'';position:absolute;right:0;top:33px;width:1px;height:25px;background:#d3d8d5}
-#bottom-actions{position:fixed;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));z-index:39;box-sizing:border-box;width:100vw;max-width:840px;height:51px;margin:auto;left:0;right:auto;transform:none;border-bottom:2px solid #00c77a;border-radius:8px 8px 0 0;background:var(--main-tab-color)}
+#bottom-actions{position:relative;box-sizing:border-box;min-height:var(--app-actions-height);border-bottom:2px solid #00c77a;border-radius:8px 8px 0 0;background:var(--main-tab-color)}
 #bottom-actions #record-history-button{position:absolute;right:18px;top:6px;display:flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;min-height:38px;margin:0;padding:5px;border:1px solid #aaa;border-radius:50%;background:#fff;color:#242424;box-shadow:0 2px 3px #0005}
 #bottom-actions #record-history-button svg{width:25px;height:25px}
 #analysis-switch{display:flex;gap:8px;margin:0 0 16px}
 #analysis-switch button{min-height:40px;padding:6px 14px;border-color:var(--mh-border);background:#fff;font-size:13px}
 #analysis-switch button[aria-selected=true]{border-color:#00D3F3;color:#009fb9;font-weight:700}
 
-@media(min-width:840px){body .tabs,body:has(#record[hidden]) .tabs,#bottom-actions{left:50%;transform:translateX(-50%)}}
 
 /* Pokemon tab: existing team and roster data in one scrollable view. */
 #team .team-switch,#team #team-panel{display:none!important}

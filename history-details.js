@@ -51,7 +51,7 @@ const HistoryDetails=(()=>{
  function open(info,b,editAction,editNow=false){
   if(!panel){panel=el('dialog');panel.id='history-details-panel';panel.setAttribute('aria-labelledby','history-details-title');document.body.append(panel);panel.addEventListener('cancel',e=>{e.preventDefault();close();});}
   activeInfo=info;activeEdit=editAction;showContent();
-  panel.dataset.category=info.shards?'shards':'candy';panel.style.setProperty('--history-nav-height',Math.ceil(document.querySelector('.tabs').getBoundingClientRect().height)+'px');
+  panel.dataset.category=info.shards?'shards':'candy';
   trigger=b;if(b.classList.contains('history-detail-button')){b.textContent='詳細 ▲';b.setAttribute('aria-expanded','true');}scrollY=window.scrollY;bodyStyle={position:document.body.style.position,top:document.body.style.top,width:document.body.style.width,overflow:document.body.style.overflow};Object.assign(document.body.style,{position:'fixed',top:-scrollY+'px',width:'100%',overflow:'hidden'});panel.showModal();if(editNow)showEdit();else panel.querySelector('.history-detail-heading button').focus();
  }
  function detailButton(info,editAction){const b=button('詳細 ▼',()=>open(info,b,editAction),'history-detail-button');b.openEdit=trigger=>open(info,trigger||b,editAction,true);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','history-details-panel');return b;}
