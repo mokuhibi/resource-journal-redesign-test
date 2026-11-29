@@ -14,6 +14,7 @@ const FieldHistoryUI=(()=>{
   bar.compact.textContent=Number(day.slice(5,7))+'/'+Number(day.slice(8))+' '+weekday[0];
   bar.time.textContent=value.slice(11,16);
   bar.now.hidden=$('auto-now').checked;
+  bar.camp.setAttribute('aria-pressed',String(state.settings.goodCampDays?.[C.gameDay(date)]===true));
   if(document.activeElement!==bar.dateInput)bar.dateInput.value=value;
   if(document.activeElement!==bar.timeInput)bar.timeInput.value=value.slice(11,16);
  }
@@ -23,7 +24,14 @@ const FieldHistoryUI=(()=>{
   if(!ready)return;syncBar();const root=$('record-field-row'),date=recordDate(),day=Number.isFinite(date.getTime())?C.gameDay(date):'';if(manualDay&&manualDay!==day){manualDay='';manualField='';}const value=context(date);root.replaceChildren();
   const choice=select(value.field,'記録フィールド');choice.id='record-field';choice.className='record-event-field';root.append(choice);
   const hint=$('record-field-hint');hint.replaceChildren();hint.hidden=true;hint.style.display='none';
-  const icon=fieldIcons[choice.value];bar.icon.style.visibility=icon?'visible':'hidden';if(icon)bar.icon.src=icon;else bar.icon.removeAttribute('src');
+  const info=FieldHistory.info(choice.value),icon=fieldIcons[choice.value.replace(/EX$/,'')];
+  bar.icon.style.visibility=icon?'visible':'hidden';
+  bar.icon.style.setProperty('--field-icon',icon?'url("'+icon+'")':'none');
+  bar.icon.style.backgroundColor=info.color;
+  const fieldName=el('span',info.ex?info.name.replace(/ EX$/,''):choice.selectedOptions[0]?.textContent,'record-bar-field-name');
+  const badge=el('span','EX','record-bar-ex');badge.hidden=!info.ex;
+  fieldName.setAttribute('aria-hidden','true');badge.setAttribute('aria-hidden','true');
+  root.append(fieldName,badge);
   choice.onchange=async()=>{const field=choice.value;if(await commit({...state,settings:{...state.settings,recordFieldSelection:field}},null,false,true)){manualDay=day;manualField=field;sync();render();}else sync();};
  }
 
@@ -69,8 +77,16 @@ const FieldHistoryUI=(()=>{
   dateInput.onchange=()=>{if(Number.isFinite(C.fromInput(dateInput.value).getTime()))apply(dateInput.value);};
   timeInput.onchange=()=>{if(/^([01]\d|2[0-3]):[0-5]\d$/.test(timeInput.value))apply((timeBase||C.localInput(recordDate())).slice(0,11)+timeInput.value);};
   prev.setAttribute('aria-label','前日');next.setAttribute('aria-label','翌日');date.id='record-bar-date';time.id='record-bar-time';date.append(full,compact);dateTap.append(date,dateInput);timeTap.append(time,timeInput);timeBox.append(timeTap,now);
-  const icon=el('img');icon.alt='';icon.className='record-bar-field-icon';
-  fieldRow.id='record-field-row';hint.id='record-field-hint';row.append(prev,dateTap,next,timeBox,icon,fieldRow,...card.children);card.append(row,hint);bar={date:full,compact,time,now,dateInput,timeInput,icon};ready=true;sync();
+  const icon=el('span',undefined,'record-bar-field-icon');
+  icon.setAttribute('aria-hidden','true');
+  const camp=button('',async()=>{
+   const day=C.gameDay(recordDate()),days={...state.settings.goodCampDays};
+   if(days[day])delete days[day];else days[day]=true;
+   if(await commit({...state,settings:{...state.settings,goodCampDays:days}},null,false,true))syncBar();
+  },'record-bar-camp');
+  camp.setAttribute('aria-label','いいキャンプチケット');
+  TabIcons.add(camp,'camp');
+  fieldRow.id='record-field-row';hint.id='record-field-hint';row.append(prev,dateTap,next,timeBox,icon,fieldRow,camp,...card.children);card.append(row,hint);bar={date:full,compact,time,now,dateInput,timeInput,icon,camp};ready=true;sync();
  }
  return {init,sync,syncBar,keepClockField,context,field,saved,open,showHistory};
 })();

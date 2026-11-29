@@ -73,21 +73,28 @@ const SummaryExtras=(()=>{
  function periodCaption(period){if(!period)return '保存済みのすべての記録';const days=Math.round((Date.parse(period[1])-Date.parse(period[0]))/86400000);return days===1?C.displayDate(period[0]):days+'日分の獲得数(04:00切替)';}
  function recordSummary(){
   const date=recordDate();if(!Number.isFinite(date.getTime()))return;
-  const day=C.gameDay(date),period=C.range('day',day),root=$('today-total'),wasOpen=root.querySelector('details')?.open||false;const heading=el('small',day===C.gameDay(new Date())?'今日の獲得数':'選択日の獲得数');root.replaceChildren(heading);
-  const candy=el('div',undefined,'daily-resource'),shard=el('div',undefined,'daily-resource');
-  totals(candy,candyRecords(allCandyRecords()).filter(r=>C.inRange(r,period)),'アメ',true,key=>candySourceVisible(key));
-  const records=ShardUI.summaryRecords().filter(r=>C.inRange(r,period)),total=C.sum(records);
-  // 未記録の日だけ省略。0個のスキル記録がある日は回数・内訳も表示します。
-  if(records.length||total!==0){
-   shard.append(el('small','ゆめのかけら'),qel('div',total+'個','total'));
-   const body=totalBreakdown(shard,'ゆめのかけら');ShardUI.appendBreakdown(body,records,true);
+  const day=C.gameDay(date),period=C.range('day',day),root=$('today-total');
+  root.setAttribute('aria-label',day===C.gameDay(new Date())?'今日の獲得数':'選択日の獲得数');
+  const candy=C.sum(candyRecords(allCandyRecords()).filter(r=>C.inRange(r,period)));
+  const skills=SkillTimeline.day(state,day).total;
+  const shards=C.sum(ShardUI.summaryRecords().filter(r=>C.inRange(r,period)));
+  const metrics=el('div',undefined,'record-overview-metrics');
+  for(const [tab,name,count,icon] of [['summary','アメ',candy,'candy'],['skill-analysis','メインスキル',skills,'!'],['shards','ゆめのかけら',shards,'stone']]){
+   const row=el('div',undefined,'record-overview-metric');
+   row.dataset.metric=tab;
+   const control=button('',()=>showTab(tab),'record-overview-circle');
+   control.setAttribute('aria-label',name+'の分析を開く');
+   if(icon==='!')control.append(el('span','!','record-overview-exclamation'));
+   else{
+    const glyph=el('span',undefined,'record-overview-icon');
+    glyph.style.setProperty('--overview-icon','url("assets/record-pokemon/'+icon+'.svg")');
+    control.append(glyph);
+   }
+   const total=el('strong',count.toLocaleString('ja-JP'));total.setAttribute('aria-label',name+' '+count+(tab==='skill-analysis'?'回':'個'));
+   row.append(control,total);metrics.append(row);
   }
-  // サマリーの全内訳を一つの開閉欄へ移し、記録操作までの距離を短くする。
-  const metrics=el('div',undefined,'daily-metrics'),details=el('details',undefined,'daily-details');details.open=wasOpen;details.append(el('summary','その日の内訳'));
-  for(const resource of [candy,...(records.length||total!==0?[shard]:[])]){
-   const table=resource.querySelector('.total-breakdown');details.append(el('h3',resource.querySelector('small').textContent),table);metrics.append(resource);
-  }
-  root.append(metrics,details);
+  root.replaceChildren(metrics);
+  SnorlaxRating.render(root,date,FieldHistoryUI.field(date));
  }
  function candyGroups(records){
   const groups=new Map();for(const r of records){if(!r.candy)continue;if(!groups.has(r.candy))groups.set(r.candy,{name:r.candy,total:0,sources:{},counts:{}});const g=groups.get(r.candy),key=candySource(r);g.total+=r.amount;g.sources[key]=(g.sources[key]||0)+r.amount;g.counts[key]=(g.counts[key]||0)+1;}

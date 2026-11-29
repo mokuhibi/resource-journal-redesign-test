@@ -1,0 +1,36 @@
+#skill-analysis .skill-timeline-controls{margin:12px 0}#skill-analysis .skill-timeline-periods>button:last-child{margin-left:0;border:1px solid var(--mh-border);border-left:0;border-radius:0 var(--mh-radius) var(--mh-radius) 0;background:var(--mh-surface)}#skill-analysis .skill-timeline-periods>button:last-child[aria-pressed=true]{background:var(--mh-selected)}
+.skill-timeline-week{display:grid;grid-template-columns:32px repeat(7,minmax(0,1fr));gap:2px;width:100%;min-width:0}.skill-timeline-corner,.skill-timeline-hour,.skill-timeline-day,.skill-timeline-weekday{text-align:center;font-size:.68rem}.skill-timeline-day{display:flex;flex-direction:column;min-width:0;line-height:1.25}.skill-timeline-day small{font-size:.62rem;white-space:nowrap}.skill-timeline-day small:first-child{font-size:.67rem}.skill-timeline-day strong{font-size:.85rem}.skill-timeline-hour{align-self:center}.skill-timeline-cell{min-height:23px;display:flex;align-items:center;justify-content:center;border-radius:3px;font-size:.72rem;font-weight:700}.skill-shade-0{background:#f7f6f2}.skill-shade-1{background:#eee2bf}.skill-shade-2{background:#dfc878}.skill-shade-3{background:#b99b4c;color:#fff}.skill-shade-4{background:var(--source-skills,#9c7a31);color:#fff}
+.skill-timeline-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.skill-timeline-monthday{min-height:48px;padding:3px;background:#f7f6f2;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}.skill-timeline-monthday small{font-size:.7rem}.skill-timeline-monthday strong{font-size:1rem}.skill-total-mid{color:var(--source-skills,#9c7a31)}.skill-total-high{color:var(--source-help,#ad625b)}
+@media(max-width:390px){.skill-timeline-week{gap:1px}}
+
+#record .record-date-row{grid-template-columns:18px minmax(0,1.6fr) 18px 44px 21px minmax(0,1fr) 24px}
+#record .record-bar-field-icon{display:block;-webkit-mask:var(--field-icon) center/contain no-repeat;mask:var(--field-icon) center/contain no-repeat}
+#record .record-field-row{position:relative;display:grid;align-content:center;justify-items:start;line-height:1.1}
+#record #record-field{position:absolute;inset:0;height:100%;opacity:0;z-index:1}
+#record .record-field-row:focus-within{outline:2px solid currentColor;outline-offset:2px}
+#record .record-bar-field-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:700}
+#record .record-bar-ex{justify-self:end;margin-right:2px;padding:0 3px;border:1px solid #ddd;border-radius:3px;background:#fff;color:#111;font-size:8px;font-weight:800}
+#record .record-bar-camp{display:grid;place-items:center;width:24px;height:32px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:3px;background:transparent;color:#aaa;box-shadow:none}
+#record .record-bar-camp[aria-pressed=true]{background:#fff1d7;color:#a86600}
+#record .record-bar-camp .tab-icon{width:21px;height:21px}
+#record #today-total{padding:0;margin-block:28px 20px;border:0;background:none;box-shadow:none}
+#record #today-total .record-overview-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px clamp(12px,7.5vw,30px)}
+.record-overview-metric{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:50px;padding:4px clamp(8px,3.5vw,15px) 4px 9px;border-radius:6px;background:#fff;color:#050505}
+.record-overview-metric[data-metric=shards]{grid-column:1/-1}
+.record-overview-metric strong{font-size:clamp(14px,5vw,21px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#record .record-overview-circle{display:grid;place-items:center;flex:none;width:40px;height:40px;min-width:0;min-height:0;margin:0;padding:0;border:1px solid #bcbcbc;border-radius:50%;background:#fcfcfc;color:#555;box-shadow:0 1px 0 #888}
+.record-overview-icon{width:24px;height:24px;background:#873808;-webkit-mask:var(--overview-icon) center/contain no-repeat;mask:var(--overview-icon) center/contain no-repeat}
+[data-metric=shards] .record-overview-icon{background:#ffba14}
+.record-overview-exclamation{font-size:24px;font-weight:800;line-height:1;color:#ff7d61}
+#record .record-rating{margin-top:13px}
+#record .record-rating h2{margin:0 0 14px;padding-left:9px;border-left:5px solid #ff7d61;color:#ff7d61;font-size:14px}
+.record-rating-controls{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#record .record-rating select{width:auto;max-width:84%;height:40px;min-height:0;margin:0;padding:4px 18px;border:1px solid #bcbcbc;border-radius:20px 6px 6px 20px;background:#fff;color:#080808;font-weight:800}
+#record .record-rating .record-overview-circle{font-size:23px;font-weight:700;line-height:1}
+#record .record-rating button:disabled{opacity:.55}
+#analysis-switch{gap:6px}
+#analysis-switch button{min-width:0;white-space:nowrap;padding-inline:clamp(5px,2vw,14px)}
+@media(max-width:359px){
+ #record .record-date-row{grid-template-columns:14px minmax(0,1.1fr) 14px 38px 18px minmax(0,1fr) 22px}
+ #record .record-bar-field-name{font-size:10px}
+}

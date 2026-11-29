@@ -31,6 +31,7 @@ const TabIcons=(()=>{
  paths.menu='<path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" />';
  paths.plus='<path d="M12 5v14" /><path d="M5 12h14" />';
  paths.search='<circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />';
+ paths.camp='<path d="m3 21 9-17 9 17H3Zm4 0 5-9 5 9M9 2l3 4 3-4" />';
  const main={record:'notebook-pen',analysis:'analysis',bag:'backpack',summary:'candy',shards:'diamond',history:'history',team:'boxes',settings:'menu'},record={main:'notebook-pen',sleep:'moon',social:'mail',professor:'arrow-right-left',nap:'mountain'};
  function add(button,name){
   if(!paths[name]||button.querySelector('.tab-icon'))return;
