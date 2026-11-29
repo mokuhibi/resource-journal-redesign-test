@@ -330,7 +330,7 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .pokemon-figma-shard>.shard-record-name{display:none}
 #record #action-skills .pokemon-figma-controls .shard-skill-form{display:flex;gap:3px;align-items:center;margin:0}
 #record #action-skills .pokemon-figma-controls .shard-skill-form label{margin:0}
-#record #action-skills .pokemon-figma-controls .shard-skill-form input{width:64px;min-height:40px;height:40px;padding:3px;font-size:13px}
+#record #action-skills .pokemon-figma-controls .shard-skill-form input{width:64px;min-height:40px;height:40px;padding:3px}
 #record #action-skills .pokemon-figma-controls .shard-skill-form button,#record #action-skills .pokemon-figma-controls .shard-amount-option button{min-width:40px;min-height:40px;height:40px;margin:0;padding:3px;font-size:12px}
 #record #action-skills .pokemon-figma-controls .shard-amount-option{display:flex;align-items:center;gap:2px}
 #record #action-skills .pokemon-figma-controls .shard-amount-option>span{font-size:12px}
@@ -359,7 +359,7 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .figma-mew-random .activation-targets .candy-target-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:15px 36px;column-gap:4px;align-items:center;min-height:60px}
 #record #action-skills .figma-mew-random .activation-targets .record-row-content{grid-column:1/-1;grid-row:1}
 #record #action-skills .figma-mew-random .activation-targets .record-row-content>strong>span{display:inline;white-space:nowrap}
-#record #action-skills .figma-mew-random .activation-targets input{grid-column:1;grid-row:2;width:60px;max-width:100%;min-width:0;height:32px;min-height:32px;margin:0;padding:3px 4px;border-radius:0;font-size:10px;justify-self:end}
+#record #action-skills .figma-mew-random .activation-targets input{grid-column:1;grid-row:2;width:60px;max-width:100%;min-width:0;height:32px;min-height:32px;margin:0;padding:3px 4px;border-radius:0;justify-self:end}
 #record #action-skills .figma-mew-random .activation-targets[data-option-count="1"] input{transform:translateX(-10px)}
 #record #action-skills .figma-mew-random .activation-targets[data-option-count="2"] input{justify-self:start}
 #record #action-skills .figma-mew-random .activation-targets .mew-actions{grid-column:2;grid-row:2}
@@ -376,7 +376,7 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .figma-mew-metronome-expanded .activation-targets .record-row-content{grid-column:1/-1;grid-row:1}
 #record #action-skills .figma-mew-metronome-expanded .figma-metronome-bonus{grid-column:1;grid-row:2;text-align:center;color:#555;font-size:16px;font-weight:700}
 #record #action-skills .figma-mew-metronome-expanded .activation-targets .mew-actions{grid-column:2;grid-row:2}
-#record #action-skills .figma-mew-metronome-expanded .activation-targets>input.comma-input{grid-column:2;grid-row:3;width:60px;max-width:100%;min-height:36px;height:36px;padding:3px;font-size:9px;justify-self:center;transform:translateX(12px)}
+#record #action-skills .figma-mew-metronome-expanded .activation-targets>input.comma-input{grid-column:2;grid-row:3;width:60px;max-width:100%;min-height:36px;height:36px;padding:3px;justify-self:center;transform:translateX(12px)}
 @media(max-width:359px){#record #action-skills .figma-mew-metronome .figma-metronome-switch{width:36px;min-width:36px;height:36px;min-height:36px}}
 @media(max-width:359px){#record #action-skills .figma-mew .activation-targets .record-row-content>strong>span:last-child{display:inline}}
 @media(max-width:359px){#record #action-skills .figma-mew-random .activation-targets{column-gap:10px}#record #action-skills .figma-mew-random .activation-targets input{width:48px}#record #action-skills .figma-mew-random .activation-targets .mew-actions{gap:2px}#record #action-skills .figma-mew-random .activation-targets .mew-actions button{width:36px;min-width:36px;height:36px;min-height:36px}}
@@ -384,8 +384,10 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .figma-random-shards{min-height:80px;align-items:end}
 #record #action-skills .figma-random-shards .pokemon-figma-controls{justify-content:flex-end}
 #record #action-skills .figma-random-shards .shard-skill-form{display:flex;gap:5px;align-items:center;padding-left:10px;border-radius:24px;background:#fefefe}
-#record #action-skills .figma-random-shards .shard-skill-form input{width:65px;height:30px;min-height:30px;padding:3px 5px;border:1px solid #bfbfbf;border-radius:16px;box-shadow:0 1px 0 #888;font-size:12px;text-align:center}
+#record #action-skills .figma-random-shards .shard-skill-form input{width:65px;height:30px;min-height:30px;padding:3px 5px;border:1px solid #bfbfbf;border-radius:16px;box-shadow:0 1px 0 #888;text-align:center}
 #record #action-skills .figma-random-shards .shard-skill-form input::placeholder{color:#777;font-size:8px}
+#record #action-skills .figma-mew-random .activation-targets input::placeholder{font-size:10px}
+#record #action-skills .figma-mew-metronome-expanded .activation-targets>input.comma-input::placeholder{font-size:9px}
 #record #action-skills .figma-random-shards .shard-skill-form button.pokemon-figma-action{width:var(--reward-circle);min-width:var(--reward-circle);height:var(--reward-circle);min-height:var(--reward-circle);padding:0;border:1px solid #bfbfbf;border-radius:50%;box-shadow:0 1px 0 #888;background:#fefefe}
 #record #action-skills .figma-random-shards .shard-skill-form button>.pokemon-figma-icon{width:24px;height:24px}
 #record #action-skills .pokemon-figma-row :is(.mew-actions,.shard-fixed-option,.figma-lucky-shard-choices) button.pokemon-figma-reward{
