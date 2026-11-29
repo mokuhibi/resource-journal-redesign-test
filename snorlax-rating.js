@@ -49,7 +49,7 @@ const SnorlaxRating=(()=>{
   control.replaceChildren();
   if(rank){
    const icon=el('img');
-   icon.src='assets/snorlax-rating/'+rank.icon+'.svg';icon.alt='';icon.width=22;icon.height=22;
+   icon.src='assets/snorlax-rating/'+rank.icon+'.svg';icon.alt='';icon.width=24;icon.height=24;
    control.append(icon);
   }
   control.append(el('span',rank?.name??fallback));
