@@ -16,6 +16,15 @@
 #record #action-other .other-design-heading .other-design-mode:disabled{color:#8b8b8b;opacity:.65}
 #record #action-other .other-design-heading .other-design-mode>span{display:flex;align-items:center;justify-content:center;gap:3px}
 #record #action-other .other-design-heading .other-design-mode svg{width:14px;height:14px;flex:none}
+#record #action-other .other-design-heading .other-mission-weekly{
+ display:inline-flex;align-items:stretch;justify-content:center;padding:0
+}
+#record #action-other .other-design-heading .other-mission-weekly.is-selected{border-color:var(--other-accent);background:var(--other-accent);color:#fff}
+#record #action-other .other-design-heading .other-mission-weekly button{
+ display:grid;place-items:center;min-width:0;min-height:0;height:100%;padding:0 2px;margin:0;border:0;border-radius:inherit;
+ background:transparent;color:inherit;font:inherit;line-height:1;box-shadow:none
+}
+#record #action-other .other-mission-weekly button .tab-label{display:none}
 #record #action-other .other-design-heading .other-design-fold{
  flex:none;margin:0 0 0 auto;width:36px;min-width:36px;height:32px;min-height:32px;padding:0;
  border:0;background:transparent;color:#555;box-shadow:none;font-size:17px;line-height:1
@@ -69,3 +78,12 @@
 #app-panel .other-mission-types:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #app-panel .other-mission-choice{display:grid;gap:4px;padding-block:5px}
 #app-panel .other-mission-choice label:has(>input[type=checkbox]){display:flex;align-items:center;justify-content:space-between}
+#app-panel:has(.other-mission-visibility){width:min(360px,calc(100% - 24px))}
+#app-panel:has(.other-mission-visibility) .app-panel-head{gap:8px;padding:8px 12px}
+#app-panel:has(.other-mission-visibility) .app-panel-head h2{font-size:15px}
+#app-panel:has(.other-mission-visibility) .app-panel-head button{min-width:0;min-height:36px;padding:4px 8px;white-space:nowrap}
+#app-panel .other-mission-visibility label{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin:0;padding:4px 0;
+ border-bottom:1px solid var(--mh-border);color:var(--mh-text);font-size:13px
+}
+#app-panel .other-mission-visibility input{flex:none;width:16px;height:16px;margin:0;accent-color:#00d652}

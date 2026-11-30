@@ -82,7 +82,9 @@ const WeeklyMissions=(()=>{
   [[2,'ハイパー1'],[5,'ハイパー2'],[11,'ハイパー3'],[18,'ハイパー4'],[24,'ハイパー5'],[31,'マスター1'],[44,'マスター2'],[70,'マスター3']]
  ];
  const fixed=['rating-small','rating-medium','rating-large'];
+ const fixedRewards=[['dream-shard'],['dream-cluster-s',1],['pokemon-incense',1]];
  const random=['meals','friends','berries','favorite-berries','biscuits','bedtime','candies'];
+ const randomRewards=[['dream-shard'],['dream-shard'],['dream-shard'],['handy-candy-s'],['handy-candy-s'],['diamond',15],['diamond',15]];
  const expert=['ex-main','ex-sub-1','ex-sub-2'];
  const labels=Object.freeze({
   'rating-small':'カビゴン評価・小','rating-medium':'カビゴン評価・中','rating-large':'カビゴン評価・大',
@@ -91,6 +93,10 @@ const WeeklyMissions=(()=>{
   'ex-main':'EX メイン好物','ex-sub-1':'EX サブ好物1','ex-sub-2':'EX サブ好物2'
  });
  const rankValid=rank=>Number.isInteger(rank)&&!!ranks[rank];
+ function placeholder(template){
+  const [item,amount]=[...fixedRewards,...randomRewards][[...fixed,...random].indexOf(template)];
+  return {template,name:labels[template],item,amount,pending:true};
+ }
  function initialRank(state,week){
   const saved=state.weeklyMissionSettings||{};
   const previous=Object.keys(saved).filter(day=>day<week).sort().at(-1);
@@ -100,8 +106,7 @@ const WeeklyMissions=(()=>{
   if(!rankValid(rank))return [];
   const [candies,bedtime,diamonds,biscuits,favorites,handy,meals,friends,berries,shards]=ranks[rank];
   const create=(template,name,item,amount,extra)=>({key:'weekly:'+template,template,name,item,amount,rank,...extra});
-  const ratingItems=[['dream-shard',shards],['dream-cluster-s',1],['pokemon-incense',1]];
-  const rows=fixed.map((id,i)=>create(id,'カビゴンを'+bands[i].find(([max])=>rank<=max)[1]+'にしよう',...ratingItems[i]));
+  const rows=fixed.map((id,i)=>create(id,'カビゴンを'+bands[i].find(([max])=>rank<=max)[1]+'にしよう',fixedRewards[i][0],fixedRewards[i][1]??shards));
   rows.push(
    create('meals','料理を'+meals+'回つくろう','dream-shard',shards),
    create('friends','ポケモンを'+friends+'匹仲間にしよう','dream-shard',shards),
@@ -117,6 +122,6 @@ const WeeklyMissions=(()=>{
   }
   return rows;
  }
- return {rankValid,initialRank,candidates,fixed,random,expert,labels};
+ return {rankValid,initialRank,candidates,placeholder,fixed,random,expert,labels};
 })();
 if(typeof module!=='undefined')module.exports=WeeklyMissions;

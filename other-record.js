@@ -26,15 +26,15 @@ const OtherRecord=(()=>{
  function itemData(item,amount,source,date,extra){
   return {id:uid(),datetime:date.toISOString(),item,amount,source,...extra};
  }
- async function save(source,item,amount,extra={},date=recordDate()){
+ async function save(source,item,amount,extra={},date=recordDate(),patch={}){
   if(!R.amountValid(amount)||!Number.isFinite(date.getTime()))return false;
-  if(item==='dream-shard')return ShardUI.saveRecord({method:'other',otherKind:source,amount,memo:'',...extra},date);
+  if(item==='dream-shard')return ShardUI.saveRecord({method:'other',otherKind:source,amount,memo:'',...extra},date,patch);
   if(item==='pokemon-candy'){
    const r=NapIsland.build(extra.species,amount,date,uid());
    return commit({...state,records:[...state.records,r]},resourceNotice(r));
   }
   const r=itemData(item,amount,source,date,extra);
-  return commit({...state,itemRewards:[...(state.itemRewards||[]),r]},'記録しました。');
+  return commit({...state,...patch,itemRewards:[...(state.itemRewards||[]),r]},'記録しました。');
  }
  function section(heading,fold=true){
   const host=el('section',undefined,'other-design-section'),head=el('div',undefined,'other-design-heading'),body=el('div',undefined,'other-design-body');
@@ -104,6 +104,33 @@ const OtherRecord=(()=>{
   return part;
  }
  const labeled=(text,input)=>{const label=el('label',text);label.append(input);return label;};
+ function missionVisibilityDialog(){
+  const date=recordDate();
+  if(!Number.isFinite(date.getTime()))return;
+  const week=R.weekFor(date,C);
+  AppPanels.open('ウィークリーミッション',body=>{
+   const list=el('div',undefined,'other-mission-visibility');
+   const controls=W.random.map(id=>{
+    const input=el('input');input.type='checkbox';input.value=id;
+    list.append(labeled(W.labels[id],input));
+    return input;
+   });
+   const sync=()=>{
+    const visible=R.visibleRandom(state,week);
+    for(const input of controls){input.checked=visible.includes(input.value);input.disabled=false;}
+   };
+   list.onchange=async()=>{
+    const now=recordDate();
+    if(!Number.isFinite(now.getTime())||R.weekFor(now,C)!==week){AppPanels.close();return;}
+    const selected=controls.filter(input=>input.checked).map(input=>input.value);
+    for(const input of controls)input.disabled=true;
+    const patch=R.missionSnapshot(state,week,null,FieldHistoryUI.field(now));
+    try{await commit({...state,...patch,weeklyMissionVisibility:{...state.weeklyMissionVisibility,[week]:selected}},null,true,true);}
+    finally{sync();}
+   };
+   sync();body.append(list);
+  });
+ }
  function missionDialog(){
   const date=recordDate();
   if(!Number.isFinite(date.getTime()))return;
@@ -112,7 +139,7 @@ const OtherRecord=(()=>{
   const typeNames=RegistrationDesign.typeNames,types=Object.entries(typeNames).map(([id,text])=>({id,text}));
   const draft={rank,field:FieldHistory.fields.includes(field)?field:'',types:[...(saved?.types||['','',''])]};
   const existing=R.weekEntries(state,week,rank);
-  const picked=new Set(saved?existing.map(m=>m.template).filter(Boolean):W.fixed);
+  const picked=new Set([...W.fixed,...R.visibleRandom(state,week),...existing.map(m=>m.template).filter(Boolean)]);
   if(saved)W.expert.forEach((id,i)=>{if(saved.types[i]&&!picked.has(id))picked.add('skip:'+id);});
   const linked=new Map(existing.filter(m=>m.template).map(m=>[m.template,m]));
   const manual=existing.filter(m=>m.manual&&!m.template).map(m=>({...m}));
@@ -178,14 +205,14 @@ const OtherRecord=(()=>{
       if(!base&&!done)continue;
       const entry=done?{...old,template:id}:{...base,...old&&{key:old.key},...assigned.has(id)&&{name:old.name,amount:old.amount},...overrides.get(id)};
      const checked=done||assigned.has(id)||(W.expert.includes(id)?!picked.has('skip:'+id):picked.has(id));
-      const toggle=el('input');toggle.type='checkbox';toggle.checked=!!checked;toggle.disabled=!!done||assigned.has(id);
-      toggle.onchange=()=>{
-       const key=W.expert.includes(id)?'skip:'+id:id;
-       if(toggle.checked!==W.expert.includes(id))picked.add(key);else picked.delete(key);
-       draw();
-      };
       const row=el('div',undefined,'other-mission-choice');
-      row.append(labeled(W.labels[id]+(done?'（受取済み）':''),toggle));
+      const label=W.labels[id]+(done?'（受取済み）':'');
+      if(W.expert.includes(id)){
+       const toggle=el('input');toggle.type='checkbox';toggle.checked=!!checked;toggle.disabled=!!done||assigned.has(id);
+       toggle.onchange=()=>{if(toggle.checked)picked.delete('skip:'+id);else picked.add('skip:'+id);draw();};
+       row.append(labeled(label,toggle));
+      }else if(checked)row.append(el('strong',label));
+      else continue;
       box.append(row);
       if(checked){
        editRow(row,entry,done,updates=>overrides.set(id,{...overrides.get(id),...updates}));
@@ -194,8 +221,7 @@ const OtherRecord=(()=>{
      }
     }
     group('カビゴン評価',W.fixed);
-    const count=W.random.filter(id=>picked.has(id)||assigned.has(id)).length;
-    group('今週出現したミッション '+count+'件 / 目安5件',W.random);
+    if(W.random.some(id=>picked.has(id)||assigned.has(id)))group('ランダムミッションの詳細',W.random);
     if(isEx||W.expert.some(id=>linked.has(id)))group('EX追加ミッション',W.expert);
     for(const entry of manual){
      const row=el('fieldset',undefined,'other-mission-choice other-mission-manual'),done=R.claimed(state,week,entry);
@@ -249,27 +275,29 @@ const OtherRecord=(()=>{
  }
  function renderMissions(date){
   const m=ui.mission;
-  m.weekly.setAttribute('aria-pressed',String(missionMode==='weekly'));
+  m.weekly.classList.toggle('is-selected',missionMode==='weekly');
   m.events.setAttribute('aria-pressed',String(missionMode==='event'));m.events.disabled=!eventMissions.length;
-  const week=R.weekFor(date,C),entries=missionMode==='weekly'?state.weeklyMissions?.[week]||[]:eventMissions;
+  const week=R.weekFor(date,C),entries=missionMode==='weekly'?R.missionRows(state,week):eventMissions;
   m.body.replaceChildren();
   for(const entry of entries){
    const done=R.claimed(state,week,entry),row=el('div',undefined,'other-design-row');
    const check=button('✓',async()=>{
     const now=recordDate();
     if(check.disabled||!Number.isFinite(now.getTime())||R.weekFor(now,C)!==week||R.claimed(state,week,entry))return;
+    const field=FieldHistoryUI.field(now);
     check.disabled=true;
     try{
      await save('mission',entry.item,entry.amount,{
       missionWeek:week,missionKey:entry.key,researchRank:entry.rank,
       ...(entry.type?{type:entry.type}:{}),
       ...(entry.item==='dream-shard'?{memo:entry.name}:{missionName:entry.name})
-     },now);
+     },now,R.missionSnapshot(state,week,entry,field));
     }finally{check.disabled=R.claimed(state,week,entry);}
    },'other-design-action');
-   check.disabled=done;check.setAttribute('aria-label',entry.name+(done?' 記録済み':'の報酬を記録'));
+   check.disabled=done||entry.pending===true;check.setAttribute('aria-label',entry.name+(done?' 記録済み':'の報酬を記録'));
+   if(entry.pending)check.title='ウィークリーの文字を押して対象週の設定を確認';
    const description=el('strong',entry.name);
-   if(entry.template)description.prepend(el('small',W.labels[entry.template],'other-mission-label'));
+   if(entry.template&&entry.name!==W.labels[entry.template])description.prepend(el('small',W.labels[entry.template],'other-mission-label'));
    row.classList.toggle('is-recorded',done);row.append(rewardBadge(entry.item,entry.amount,'',entry.type),description,check);m.body.append(row);
   }
  }
@@ -301,9 +329,11 @@ const OtherRecord=(()=>{
   if(ui)return;
   root.classList.add('other-design');
   const mission=section('ミッション',false);
-  mission.weekly=modeButton('',()=>{missionMode='weekly';render();missionDialog();});
-  const memo=el('span');TabIcons.add(memo,'notebook-pen');memo.querySelector('.tab-label').textContent='ウィークリー';mission.weekly.append(memo);
-  mission.weekly.setAttribute('aria-label','ウィークリーミッションを選択');
+  mission.weekly=el('span',undefined,'other-design-mode other-mission-weekly');
+  const memo=button('',()=>{missionMode='weekly';render();missionVisibilityDialog();});TabIcons.add(memo,'notebook-pen');
+  memo.setAttribute('aria-label','表示するウィークリーミッションを選択');
+  const settings=button('ウィークリー',()=>{missionMode='weekly';render();missionDialog();});settings.setAttribute('aria-label','ウィークリーミッションの週設定');
+  mission.weekly.append(memo,settings);
   mission.events=modeButton('イベント',()=>{missionMode='event';render();});mission.head.append(mission.weekly,mission.events);
   const shop=section('ショップ');shop.host.classList.add('other-design-shop');shop.buttons={};
   for(const [key,text] of [['normal','通常'],['premium','プレミアム']]){
