@@ -11,11 +11,15 @@ const RangePicker=(()=>{
  function move(id,direction){const item=items.get(id);if(item.kind==='all')return;if(item.kind!=='custom'){select(id,item.kind,PeriodPicker.shift(item.anchor,item.kind,direction));return;}const days=Math.round((Date.parse(item.end)-Date.parse(item.start))/86400000)+1;set(id,C.addDays(item.start,days*direction),C.addDays(item.end,days*direction));}
  function sync(){for(const item of items.values())item.sync();}
  function mount(config){
-  const date=$(config.date),period=$(config.period),old=period.closest('.card'),root=el('div',undefined,'card period-picker custom-range'),top=el('div',undefined,'period-picker-top');
-  const center=button('',e=>{e?.preventDefault();e?.stopPropagation();start.value=item.start;end.value=item.end;error.textContent='';dialog.showModal();title.focus();},'period-picker-date');
+  const date=$(config.date),period=$(config.period),old=period.closest('.card');
+  const controls=PeriodPicker.header({
+   select:kind=>select(config.period,kind),
+   move:direction=>move(config.period,direction),
+   today:()=>today(config.period),
+   openDate:()=>{start.value=item.start;end.value=item.end;error.textContent='';dialog.showModal();title.focus();}
+  });
+  const {root,center}=controls;
   center.setAttribute('aria-haspopup','dialog');
-  const prev=button('＜',()=>move(config.period,-1)),next=button('＞',()=>move(config.period,1));top.append(prev,center,next);prev.setAttribute('aria-label','前の期間');next.setAttribute('aria-label','次の期間');
-  const quick=el('div',undefined,'period-quick-buttons');for(const [key,name] of [['day','日'],['week','週'],['month','月'],['all','全期間']]){const b=button(name,()=>select(config.period,key));b.dataset.period=key;quick.append(b);}quick.append(button('今日',()=>today(config.period)));root.append(top,quick);
   const dialog=el('dialog',undefined,'range-dialog'),form=el('form'),title=el('h2','期間を選択');title.id=config.period+'-range-title';title.tabIndex=-1;title.autofocus=true;dialog.setAttribute('aria-labelledby',title.id);center.setAttribute('aria-controls',config.period+'-range-dialog');dialog.id=config.period+'-range-dialog';
   const makeInput=name=>{const label=el('label',name),input=el('input');input.type='date';input.required=true;input.dataset.nativeRange='true';label.append(input);form.append(label);return input;};
   form.append(title);const start=makeInput('開始日'),end=makeInput('終了日'),error=el('p');error.setAttribute('role','alert');
@@ -25,7 +29,9 @@ const RangePicker=(()=>{
   const storage=el('div');storage.hidden=true;date.type='hidden';storage.append(date,period);root.append(storage);old.before(root);old.remove();
   // 表示レイアウトのみ：合計と期間操作を同じ情報面にまとめます。
   const hero=$(config.period==='period'?'summary-total':'shard-total');if(hero){const overview=el('div',undefined,'overview-header');hero.before(overview);overview.before(root);overview.append(hero);}
-  const day=date.value||C.gameDay(new Date()),item={kind:'day',anchor:day,start:day,end:day,render:config.render,sync(){center.textContent=this.kind==='all'?'全期間':text(this.start,this.end);prev.disabled=next.disabled=this.kind==='all';for(const b of quick.children)if(b.dataset.period)b.setAttribute('aria-pressed',String(b.dataset.period===this.kind));}};items.set(config.period,item);item.sync();
+  const day=date.value||C.gameDay(new Date());
+  const item={kind:'day',anchor:day,start:day,end:day,render:config.render,sync(){controls.sync(this.kind,this.anchor,get(config.period));}};
+  items.set(config.period,item);item.sync();
  }
  return {get,set,select,today,move,sync,mount,bounds,text};
 })();

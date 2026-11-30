@@ -1,5 +1,5 @@
 'use strict';
-// 3タブ共通の操作部。集計には従来の期間・日付入力値をそのまま渡します。
+// 履歴・分析で共通の日付ヘッダー。集計には従来の期間・日付入力値をそのまま渡します。
 const PeriodPicker=(()=>{
  const instances=[];
  function shift(day,kind,amount){
@@ -15,7 +15,7 @@ const PeriodPicker=(()=>{
   const format=d=>showYear?C.displayDate(d):d.slice(5).replace('-','/')+C.displayDate(d).slice(10);
   return format(start)+(start===end?'':'〜'+format(end));
  }
- // 睡眠の入力・履歴にも共通の日付配置と期間計算を使う。元のchange処理は維持する。
+ // 睡眠の記録入力には既存の日付配置を使う。
  function dayHeader(input,kind='day'){
   const root=el('div',undefined,'period-picker single-day'),top=el('div',undefined,'period-picker-top'),center=el('label',undefined,'period-picker-date period-picker-day'),text=el('span',rangeText(kind,input.value));
   input.dataset.nativeRange='true';
@@ -26,35 +26,56 @@ const PeriodPicker=(()=>{
  }
  function rangeText(kind,day){const range=C.range(kind,day);return range?datesText(range[0],C.addDays(range[1],-1)):'全期間';}
  function sync(){RangePicker.sync();for(const item of instances)item.sync();}
+ function header({select,move,today,input,openDate}){
+  const root=el('div',undefined,'journal-period-header'),reading=el('div',undefined,'journal-period-reading');
+  const prev=button('‹',()=>move(-1)),next=button('›',()=>move(1));
+  const center=input?el('label',undefined,'journal-period-date'):button('',openDate,'journal-period-date');
+  const text=el('span',undefined,'journal-period-dates');
+  center.append(text);
+  if(input){
+   input.dataset.nativeRange='true';
+   center.append(input);
+  }
+  reading.append(prev,center,next);
+  const quick=el('div',undefined,'journal-period-choices');
+  quick.setAttribute('role','group');quick.setAttribute('aria-label','表示期間');
+  for(const [key,name] of [['day','日'],['week','週'],['month','月'],['all','全']]){
+   const choice=button(name,()=>select(key));choice.dataset.period=key;
+   if(key==='all')choice.setAttribute('aria-label','全期間');
+   quick.append(choice);
+  }
+  const reset=button('',today,'journal-period-reset');TabIcons.add(reset,'undo');reset.setAttribute('aria-label','今日に戻る');
+  quick.append(reset);root.append(reading,quick);
+  return {root,center,sync(kind,day,range=C.range(kind,day)){
+   const full=d=>d.replaceAll('-','/')+' '+C.weekday(d).slice(1,-1)+'曜日';
+   const dates=!range?['全期間']:range[0]===C.addDays(range[1],-1)?[full(range[0])]:[full(range[0]),full(C.addDays(range[1],-1))];
+   text.replaceChildren(...dates.map(d=>el('span',d)));
+   prev.disabled=next.disabled=kind==='all';
+   const unit=({day:'日',week:'週',month:'月'})[kind]||'期間';
+   prev.setAttribute('aria-label','前の'+unit);next.setAttribute('aria-label','次の'+unit);
+   for(const choice of quick.querySelectorAll('[data-period]'))choice.setAttribute('aria-pressed',String(choice.dataset.period===kind));
+  }};
+ }
+ function selectHistory(kind,day){
+  const period=$('history-period'),date=$('history-date');
+  period.value=kind;if(day)date.value=day;
+  period.dispatchEvent(new Event('change',{bubbles:true}));
+ }
  function mount(config){
-  const period=document.getElementById(config.period),date=document.getElementById(config.date),old=period.closest('.card');
-  const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
-  const root=make('div','','card period-picker'),top=make('div','','period-picker-top'),bottom=make('div','','period-picker-bottom');
-  const prev=make('button','＜'),center=make('button','','period-picker-date'),next=make('button','＞'),range=make('span','','period-picker-range'),today=make('button','今日');
-  const dialog=make('dialog','','period-picker-dialog'),title=make('h2','日付・期間を選択'),choices=make('div','','period-picker-choices'),label=make('label','日付'),close=make('button','閉じる');
-  title.id=config.period+'-dialog-title';dialog.id=config.period+'-dialog';dialog.setAttribute('aria-labelledby',title.id);center.setAttribute('aria-haspopup','dialog');center.setAttribute('aria-controls',dialog.id);
-  for(const b of [prev,center,next,today,close])b.type='button';
-  top.append(prev,center,next);bottom.append(range,today);root.append(top,bottom);old.before(root);
-  // 日付表示用ラッパーごと移動。値・ID・日付選択機能は維持します。
-  label.append(date.parentElement.classList.contains('date-field')?date.parentElement:date);
-  period.hidden=true;dialog.append(title,choices,label,close);root.append(period,dialog);old.remove();
-  const compact=config.period!=='history-period';if(compact){root.classList.add('period-picker-compact');range.hidden=true;}
+  const period=$(config.period),date=$(config.date),old=period.closest('.card');
   let validDay=date.value||C.gameDay(new Date());date.value=validDay;
-  const item={sync(){if(C.dateOnly(date.value))validDay=date.value;center.textContent=rangeText(period.value,validDay);range.textContent=rangeText(period.value,validDay);prev.disabled=next.disabled=period.value==='all';const unit={day:'日',week:'週',month:'月'}[period.value]||'';prev.setAttribute('aria-label','前の'+unit);next.setAttribute('aria-label','次の'+unit);for(const b of bottom.querySelectorAll('[data-period]'))b.setAttribute('aria-pressed',String(b.dataset.period===period.value));}};
-  const refresh=()=>{if(!C.dateOnly(date.value))date.value=validDay;validDay=date.value;item.sync();config.render();item.sync();DateUI.update();};
-  for(const [key,text] of [['day','日'],['week','週'],['month','月'],['all','全期間']]){const b=make('button',text);b.type='button';b.dataset.period=key;b.onclick=()=>{period.value=key;refresh();};choices.append(b);}
-  period.onchange=refresh;date.onchange=refresh;
-  prev.onclick=()=>{date.value=shift(validDay,period.value,-1);refresh();};next.onclick=()=>{date.value=shift(validDay,period.value,1);refresh();};
-  today.onclick=()=>{const kind=period.value;date.value=C.gameDay(new Date());period.value=kind;refresh();};center.onclick=()=>{date.value=validDay;DateUI.update();dialog.showModal();};close.onclick=()=>dialog.close();
-  if(compact){label.hidden=true;dialog.hidden=true;const draftChoices=choices.cloneNode(true);let draftKind=period.value;const open=RecordPicker.init({input:date,dateOnly:true,choices:draftChoices,commit:()=>{period.value=draftKind;refresh();}});for(const b of draftChoices.children)b.onclick=()=>{draftKind=b.dataset.period;for(const c of draftChoices.children)c.setAttribute('aria-pressed',String(c===b));};center.onclick=()=>{draftKind=period.value;for(const b of draftChoices.children)b.setAttribute('aria-pressed',String(b.dataset.period===draftKind));open();};}
-  bottom.replaceChildren(...choices.children,today);bottom.classList.add('period-quick-buttons');
-  instances.push(item);item.sync();
+  const item=header({input:date,select:kind=>selectHistory(kind),move:n=>selectHistory(period.value,shift(validDay,period.value,n)),today:()=>selectHistory('day',C.gameDay(new Date()))});
+  period.hidden=true;item.root.append(period);old.replaceWith(item.root);
+  function update(){if(C.dateOnly(date.value))validDay=date.value;item.sync(period.value,validDay);}
+  const refresh=()=>{if(!C.dateOnly(date.value))date.value=validDay;update();config.render();};
+  period.onchange=date.onchange=refresh;
+  instances.push({sync:update});update();
  }
  function init(){
+  mount({period:'history-period',date:'history-date',render:()=>{renderHistory();SleepUI.refreshHistory();}});
   RangePicker.mount({period:'period',date:'summary-date',render:renderSummary});
   RangePicker.mount({period:'shard-period',date:'shard-date',render:()=>ShardUI.renderSummary()});
-  mount({period:'history-period',date:'history-date',render:renderHistory});
   DateUI.update();
  }
- return {init,sync,shift,rangeText,datesText,dayHeader};
+ return {init,sync,shift,rangeText,datesText,dayHeader,header,selectHistory};
 })();

@@ -669,6 +669,36 @@ body .tabs button:not(:last-child) .tab-label::after{content:'';position:absolut
 #analysis-switch button{min-height:40px;padding:6px 14px;border-color:var(--mh-border);background:#fff;font-size:13px}
 #analysis-switch button[aria-selected=true]{border-color:#00D3F3;color:#009fb9;font-weight:700}
 
+body .journal-period-header{
+ position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:4px;
+ box-sizing:border-box;width:calc(100% + 2 * var(--mh-gutter) - 10px);height:52px;margin:0 0 12px calc(-1 * var(--mh-gutter));
+ padding:0 10px 0 clamp(4px,4.5vw,18px);border:1px solid #dedede;border-radius:0 6px 6px 0;
+ background:#fff;box-shadow:0 2px 4px #0004
+}
+body .journal-period-header .journal-period-reading{
+ display:grid;grid-template-columns:clamp(14px,5vw,20px) minmax(0,1fr) clamp(14px,5vw,20px);
+ align-items:center;width:clamp(151px,43vw,174px);min-width:0
+}
+:is(#history,#summary,#shards,#skill-analysis) .journal-period-header :is(button,.journal-period-date){
+ min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+ color:#343638;font:700 13px/1 var(--mh-font)
+}
+:is(#history,#summary,#shards,#skill-analysis) .journal-period-reading>button:not(.journal-period-date){height:34px;color:#d1d5d6;font-size:24px;font-weight:400}
+body .journal-period-reading>button:disabled{visibility:hidden}
+body .journal-period-header .journal-period-date{position:relative;display:grid;place-items:center;text-align:center;height:49px}
+body .journal-period-date input[type=date]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+body .journal-period-date:focus-within{outline:2px solid #00c86a;outline-offset:-2px}
+.journal-period-dates>span{display:block;white-space:nowrap;font-size:clamp(11px,3.25vw,13px);font-weight:800;line-height:23px}
+body .journal-period-header .journal-period-choices{
+ display:grid;grid-template-columns:repeat(5,1fr);flex:none;width:clamp(125px,37.5vw,150px);height:31px;
+ box-sizing:border-box;border:1px solid #c9cbca;border-radius:11px;overflow:hidden;box-shadow:0 1px 0 #9d9e9e
+}
+:is(#history,#summary,#shards,#skill-analysis) .journal-period-choices button+button{border-left:1px solid #d5d6d5}
+:is(#history,#summary,#shards,#skill-analysis) .journal-period-choices button[aria-pressed=true]{background:#00d45f;color:#fff}
+body .journal-period-choices .journal-period-reset{display:grid;place-items:center;color:#777}
+.journal-period-reset svg{width:21px;height:21px}
+.journal-period-reset .tab-label{display:none}
+
 
 /* Pokemon tab: existing team and roster data in one scrollable view. */
 #team .team-switch,#team #team-panel{display:none!important}
@@ -725,3 +755,5 @@ body .tabs button:not(:last-child) .tab-label::after{content:'';position:absolut
 #bottom-actions #team-action-buttons .tab-icon{width:24px;height:24px}
 #bottom-actions #team-action-buttons .tab-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #team #register-panel .team-combined-back{margin:0 0 12px}
+
+#skill-analysis .skill-timeline-single{grid-template-columns:32px minmax(0,1fr)}

@@ -1,6 +1,6 @@
 'use strict';
 const SleepUI=(()=>{
- let date='',draft=null,number=1,loaded=false,mode='candy',query='',showOtherTypes=false,historyKind='all',historyDay='',researchSource=null,inputMode='candy',recordView=false,socialView=false,professorRecordView=false,historyView=false,socialHistoryView=false,fieldView=false,professorHistoryView=false,navigationReady=false,pickupOnly=false,calendarMonth='',calendarOpen=true,searchViewportCleanup=null;
+ let date='',draft=null,number=1,loaded=false,mode='candy',query='',showOtherTypes=false,researchSource=null,inputMode='candy',recordView=false,socialView=false,professorRecordView=false,historyView=false,socialHistoryView=false,fieldView=false,professorHistoryView=false,navigationReady=false,pickupOnly=false,calendarMonth='',calendarOpen=true,searchViewportCleanup=null;
  const fields=(typeof FieldHistory!=='undefined'?FieldHistory:require('./field-history.js')).fields;
  const editing=new Set(),sessions=()=>state.sleepSessions||[],draftKey=()=>date+':'+number,editKey=()=>draftKey()+':'+mode;
  function savedComponent(){const r=rowFor(),s=r?.kind==='session'?r.record:r?.sleepSession;return mode==='candy'?Boolean(s&&s.candyRecorded!==false):Boolean(r&&(r.kind==='legacy'||r.record.shardsRecorded!==false));}
@@ -101,13 +101,13 @@ const SleepUI=(()=>{
     if(typeof SkillActions!=='undefined')SkillActions.show();
    }
   }
-  const historyFilters=$('history-period')?.closest('.period-picker')||$('history-period')?.closest('.filters');if(historyFilters)historyFilters.hidden=professorHistoryView||fieldView||historyView;
   $('history-social-view').hidden=!socialHistoryView;if(socialHistoryView&&activeTab==='history'&&typeof SocialUI!=='undefined')SocialUI.renderHistory($('history-social-view'),historyRange());
   $('history-field-view').hidden=!fieldView;if(fieldView&&activeTab==='history')FieldHistoryUI.showHistory($('history-field-view'));
   $('record-professor-view').hidden=!professorRecordView;$('history-professor-view').hidden=!professorHistoryView;if(typeof ProfessorUI!=='undefined')ProfessorUI.sync(professorRecordView,professorHistoryView);
   const host=activeTab==='history'&&historyView?'history':activeTab==='record'&&recordView?'record':null;
   $('sleep').hidden=!host;if(typeof SocialUI!=='undefined')SocialUI.sync(activeTab==='record'&&socialView);
-  if(host&&$(host).nextElementSibling!==$('sleep'))$(host).after($('sleep'));
+  if(host==='history'&&$('sleep').parentElement!==$('history'))$('history').append($('sleep'));
+  if(host==='record'&&$('record').nextElementSibling!==$('sleep'))$('record').after($('sleep'));
  }
  async function selectSocial(){if(!await keep())return false;socialView=true;recordView=professorRecordView=false;showTab('record');return true;}
  async function selectProfessor(host){if(!await keep())return;if(host==='record'){professorRecordView=true;recordView=socialView=false;}else{professorHistoryView=true;historyView=socialHistoryView=fieldView=false;}showTab(host);}
@@ -122,10 +122,10 @@ const SleepUI=(()=>{
  function keepNavigationDraft(){return activeTab==='record'&&recordView?keep():true;}
  function captureView(){
   const flags=[recordView,socialView,professorRecordView,historyView,socialHistoryView,fieldView,professorHistoryView];
-  const day=date,round=number,input=inputMode,filters=[historyKind,historyDay,calendarMonth,calendarOpen];
+  const day=date,round=number,input=inputMode,filters=[calendarMonth,calendarOpen];
   return ()=>{
    [recordView,socialView,professorRecordView,historyView,socialHistoryView,fieldView,professorHistoryView]=flags;
-   [historyKind,historyDay,calendarMonth,calendarOpen]=filters;
+   [calendarMonth,calendarOpen]=filters;
    inputMode=input;
    mode=activeTab==='history'&&historyView?'history':input;
    if(day&&(date!==day||number!==round))selectResearch(day,round);
@@ -147,7 +147,7 @@ const SleepUI=(()=>{
   if(socialView)return selectSocialHistory();
   selectView('history',recordView);
  }
- function selectView(host,sleep){if(host==='record'){if(recordView&&!sleep&&date&&(readOnly()||draft?.entries.length))SleepShards.selectResearch(date,number);if(!recordView&&sleep){const selected=SleepShards.selection();if(selected)selectResearch(selected.date,selected.number);}recordView=sleep;socialView=professorRecordView=false;}else{if(sleep&&!historyView){historyKind='week';historyDay=C.gameDay(new Date());calendarMonth=historyDay.slice(0,7);}historyView=sleep;socialHistoryView=fieldView=professorHistoryView=false;}showTab(host);}
+ function selectView(host,sleep){if(host==='record'){if(recordView&&!sleep&&date&&(readOnly()||draft?.entries.length))SleepShards.selectResearch(date,number);if(!recordView&&sleep){const selected=SleepShards.selection();if(selected)selectResearch(selected.date,selected.number);}recordView=sleep;socialView=professorRecordView=false;}else{if(sleep&&!historyView)calendarMonth=$('history-date').value.slice(0,7);historyView=sleep;socialHistoryView=fieldView=professorHistoryView=false;}showTab(host);}
  async function openResearch(day,round,nextMode){
   if(mode!=='history'&&!await keep())return false;AppNavigation.enter(rememberScreen(),keepNavigationDraft);date=day;number=round;mode=inputMode=nextMode;draft=loadDraft();loaded=true;researchSource=null;recordView=true;socialView=professorRecordView=false;showTab('record');
  }
@@ -160,21 +160,23 @@ const SleepUI=(()=>{
  }
  function tabs(items,current,change,label){const root=el('div',undefined,'period-quick-buttons sleep-switch');root.setAttribute('role','tablist');root.setAttribute('aria-label',label);for(const [key,title] of items){const b=button(title,()=>change(key));b.dataset.view=key;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(current===key));b.setAttribute('aria-pressed',String(current===key));if(typeof TabIcons!=='undefined'&&!['day','week','month','all'].includes(key))TabIcons.add(b,({candy:'candy',shards:'diamond'})[key]);root.append(b);}return root;}
  async function home(host){if(recordView&&mode!=='history'&&!await keep())return false;if(host==='record'){mode=inputMode='candy';}selectView(host,false);return true;}
- function reset(){editing.clear();date='';draft=null;loaded=false;number=1;researchSource=null;mode=inputMode='candy';recordView=socialView=professorRecordView=historyView=socialHistoryView=fieldView=professorHistoryView=false;query='';showOtherTypes=false;historyKind='all';historyDay='';pickupOnly=false;calendarMonth='';calendarOpen=true;}
- function renderHistory(root){
-  if(!historyDay)historyDay=date||C.gameDay(new Date());
-  const input=el('input');Object.assign(input,{type:'date',value:historyDay,id:'sleep-history-date'});input.setAttribute('aria-label','睡眠履歴の基準日');input.onchange=()=>{if(C.dateOnly(input.value)){historyDay=input.value;calendarMonth=historyDay.slice(0,7);render();}};
-  const header=PeriodPicker.dayHeader(input,historyKind),choices=tabs([['day','日'],['week','週'],['month','月'],['all','全期間']],historyKind,key=>{historyKind=key;render();},'睡眠履歴の期間'),today=button('今日',()=>{historyDay=C.gameDay(new Date());calendarMonth=historyDay.slice(0,7);render();});today.className='sleep-history-today';choices.classList.add('sleep-history-periods');choices.append(today);header.append(choices);root.append(header);renderCalendar(root);renderSavedHistory(root);
+ function reset(){editing.clear();date='';draft=null;loaded=false;number=1;researchSource=null;mode=inputMode='candy';recordView=socialView=professorRecordView=historyView=socialHistoryView=fieldView=professorHistoryView=false;query='';showOtherTypes=false;pickupOnly=false;calendarMonth='';calendarOpen=true;}
+ function refreshHistory(){
+  if(activeTab!=='history')return;
+  if(historyView){calendarMonth=$('history-date').value.slice(0,7);render();}
+  if(fieldView)FieldHistoryUI.showHistory($('history-field-view'));
+  if(professorHistoryView)ProfessorUI.renderHistory();
  }
+ function renderHistory(root){renderCalendar(root);renderSavedHistory(root);}
  function renderCalendar(root){
-  if(!calendarMonth)calendarMonth=historyDay.slice(0,7);
+  if(!calendarMonth)calendarMonth=$('history-date').value.slice(0,7);
   const details=el('details',undefined,'sleep-history-calendar'),summary=el('summary','カレンダー'),bar=el('div',undefined,'sleep-calendar-head'),grid=el('div',undefined,'sleep-calendar-grid');details.open=calendarOpen;details.ontoggle=()=>{calendarOpen=details.open;};
   const move=n=>{calendarMonth=PeriodPicker.shift(calendarMonth+'-01','month',n).slice(0,7);render();};
   const prev=button('＜',()=>move(-1)),next=button('＞',()=>move(1));prev.setAttribute('aria-label','カレンダーの前月');next.setAttribute('aria-label','カレンダーの翌月');bar.append(prev,el('strong',calendarMonth.replace('-','年')+'月'),next);
   const days=new Set([...sessions().map(s=>s.date),...(state.shardRecords||[]).filter(r=>r.method==='research').map(r=>r.targetDate||C.gameDay(r.datetime))]);
   for(const text of ['月','火','水','木','金','土','日'])grid.append(el('small',text));const first=calendarMonth+'-01',offset=(new Date(first).getUTCDay()+6)%7,last=new Date(Date.UTC(Number(first.slice(0,4)),Number(first.slice(5,7)),0)).getUTCDate();
   for(let i=0;i<offset;i++)grid.append(el('span'));
-  for(let d=1;d<=last;d++){const day=calendarMonth+'-'+String(d).padStart(2,'0'),b=button(String(d),()=>{historyDay=day;historyKind='day';render();});b.setAttribute('aria-label',C.displayDate(day)+(days.has(day)?'・記録あり':''));b.setAttribute('aria-pressed',String(historyKind==='day'&&historyDay===day));if(days.has(day))b.append(el('span','●','sleep-calendar-dot'));grid.append(b);}
+  for(let d=1;d<=last;d++){const day=calendarMonth+'-'+String(d).padStart(2,'0'),b=button(String(d),()=>{PeriodPicker.selectHistory('day',day);});b.setAttribute('aria-label',C.displayDate(day)+(days.has(day)?'・記録あり':''));b.setAttribute('aria-pressed',String($('history-period').value==='day'&&$('history-date').value===day));if(days.has(day))b.append(el('span','●','sleep-calendar-dot'));grid.append(b);}
   details.append(summary,bar,grid);root.append(details);
  }
  function confirmRemoveHistory(day,key){
@@ -186,7 +188,7 @@ const SleepUI=(()=>{
  }
  function renderSavedHistory(root){
   const dates=[...new Set([...sessions().map(s=>s.date),...(state.shardRecords||[]).filter(r=>r.method==='research').map(r=>r.targetDate||C.gameDay(r.datetime))])].sort().reverse(),list=el('div',undefined,'sleep-history');
-  const range=C.range(historyKind,historyDay);
+  const range=historyRange();
   for(const day of dates.filter(day=>!range||day>=range[0]&&day<range[1]))for(const row of SleepResearch.researchRows(state,day)){
    const s=row.kind==='session'?row.record:row.sleepSession,shard=row.record,box=el('section',undefined,'sleep-history-entry'),head=el('div',undefined,'sleep-session-head');
    const actions=el('div',undefined,'history-actions');actions.append(button('開く',()=>openResearch(day,row.number,s?.candyRecorded!==false&&s?'candy':'shards')),button('削除',()=>confirmRemoveHistory(day,row.key),'danger'));head.append(el('h3',C.displayDate(day)+' '+row.number+'回目'),actions);box.append(head);
@@ -287,5 +289,5 @@ const SleepUI=(()=>{
  function matchingOCR(rows){const hashes=new Set(rows.map(r=>r.imageHash).filter(Boolean));return draft.entries.filter(e=>hashes.has(e.ocrSource?.imageHash)).length;}
  async function appendOCR(rows,expected,replaceMatching=false,preserveSelected=false,sourceRows=rows){if(date!==expected.date||number!==expected.number)throw Error('日付・回数が変更されました。選び直してください。');const hashes=new Set(sourceRows.map(r=>r.imageHash).filter(Boolean)),retained=replaceMatching?draft.entries.filter(e=>!hashes.has(e.ocrSource?.imageHash)):draft.entries,result=SleepOCR.draftEntries(rows,{...draft,entries:retained},candyMap,uid,preserveSelected),previous=draft;draft={...draft,entries:[...retained,...result.entries]};if(number===2)recalculateEntries();if(!await keep()){draft=previous;throw Error('入力途中の保存ができません。読み取りを再実行してください。');}render();return {...result,total:draft.entries.length};}
  function invalidateOCR(){draft=null;loaded=false;researchSource=null;}
- return {selectSocial,openRecordHistory,captureView,keepNavigationDraft,appendOCR,matchingOCR,entryRow,invalidateOCR,selectFieldHistory,selectResearch,render,edit,appendHistory,reset,initNavigation,syncNavigation,navigate,selectView,home,pickupsChanged,saveStatus};
+ return {selectSocial,openRecordHistory,refreshHistory,captureView,keepNavigationDraft,appendOCR,matchingOCR,entryRow,invalidateOCR,selectFieldHistory,selectResearch,render,edit,appendHistory,reset,initNavigation,syncNavigation,navigate,selectView,home,pickupsChanged,saveStatus};
 })();

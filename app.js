@@ -176,14 +176,11 @@ function renderActorFilters(){
 function filteredRecords(){const period=RangePicker.get('period');return allCandyRecords().filter(r=>C.inRange(r,period));}
 
 function calendar(parent,month,cell){parent.replaceChildren();if(!/^\d{4}-\d{2}$/.test(month))return;for(const d of ['月','火','水','木','金','土','日'])parent.append(el('span','('+d+')','weekday'));const first=month+'-01',offset=(new Date(first).getUTCDay()+6)%7;for(let i=0;i<offset;i++)parent.append(el('span'));for(let day=first;day.startsWith(month);day=C.addDays(day,1)){const date=day;parent.append(cell(date));}}
-// 終了日は翌朝4時のため、見出しではその前日を表示します。
-function summaryTitle(period){if(!period)return '全期間のアメ';const short=C.displayDate;const end=C.addDays(period[1],-1);return (period[0]===end?short(period[0]):short(period[0])+'〜'+short(end))+'のアメ';}
 function renderSummary(){
  PeriodPicker.sync();
- $('create-mew-image').hidden=!enabled('mew')&&!enabled('delibird');
  const all=filteredRecords(),rs=SummaryExtras.candyRecords(all,'breakdown'),period=RangePicker.get('period');$('range-label').textContent=period?`${C.displayDate(period[0])} 04:00 〜 ${C.displayDate(period[1])} 04:00`:'全期間';let filters=$('candy-breakdown-filters');totals($('summary-total'),rs,SummaryExtras.periodCaption(period),false,key=>SummaryExtras.candySourceVisible(key,'breakdown'));if(!filters?.isConnected){filters=el('div');filters.id='candy-breakdown-filters';}SummaryExtras.filterControls(filters,'breakdown',all);
  if(typeof SummaryPie!=='undefined'){SummaryPie.attach('candy-sources',$('summary-total'),$('summary-total').querySelector('.total-breakdown'),SummaryExtras.visibleCandySources('breakdown').map(([key,name])=>({name,value:C.sum(rs.filter(r=>SummaryExtras.candySource(r)===key)),color:SummaryExtras.sourceColor(key)})));$('summary-total').insertBefore(filters,$('summary-total').querySelector('.total-breakdown'));}
- const calendarRs=SummaryExtras.candyRecords(allCandyRecords());SummaryExtras.filterControls($('candy-week-filters'),'week',calendarRs.filter(r=>C.inRange(r,C.range('week',$('summary-date').value||C.gameDay(new Date())))));SummaryExtras.filterControls($('candy-month-filters'),'month',calendarRs.filter(r=>C.gameDay(r.datetime).startsWith(($('summary-date').value||C.gameDay(new Date())).slice(0,7))));
+ const calendarRs=SummaryExtras.candyRecords(all);SummaryExtras.filterControls($('candy-week-filters'),'week',calendarRs.filter(r=>C.inRange(r,C.range('week',$('summary-date').value||C.gameDay(new Date())))));SummaryExtras.filterControls($('candy-month-filters'),'month',calendarRs.filter(r=>C.gameDay(r.datetime).startsWith(($('summary-date').value||C.gameDay(new Date())).slice(0,7))));
  const month=($('summary-date').value||C.gameDay(new Date())).slice(0,7);$('candy-month').textContent=month.replace('-','年')+'月';
  WeeklyChart.render($('candy-weekly-chart'),calendarRs,$('summary-date').value||C.gameDay(new Date()));
  SummaryExtras.monthly('candy',calendarRs,$('summary-date').value||C.gameDay(new Date()));
@@ -427,18 +424,6 @@ window.addEventListener('storage',e=>{if(e.key===KEY){blocked=true;notice('旧�
 let lastDay=C.gameDay(new Date());function syncRecordClock(){if(blocked)return;const now=new Date(),day=C.gameDay(now);if($('auto-now').checked){const value=C.localInput(now);if($('datetime').value!==value){$('datetime').value=value;FieldHistoryUI.syncBar();}}if(day!==lastDay){lastDay=day;if($('auto-now').checked){FieldHistoryUI.keepClockField(day);renderRecord();}renderSummary();renderHistory();ShardUI.renderSummary();}}
 setInterval(syncRecordClock,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncRecordClock();});window.addEventListener('pageshow',syncRecordClock);
 async function boot(){await load();if(blocked)return;ProfileForm.init();TeamUI.init();IndividualDev.init();RegistrationDesign.init();IndividualImportUI.init();MewUI.init();SkillUI.registration('');DateUI.init();FieldHistoryUI.init();NapIsland.init();SleepUI.initNavigation();SocialUI.init();$('history-date').value=C.gameDay(new Date());ShardUI.init();$('datetime').value=C.localInput();$('summary-date').value=C.gameDay(new Date());renderCatalog();render();DateUI.update();
-
-// 画像用の集計は履歴を読むだけで、保存データを変更しません。
-$('create-mew-image').onclick=async()=>{
- try{
-  if(typeof SectionImages!=='undefined')await SectionImages.readyFonts();
-  const period=RangePicker.get('period');
-  const method=$('analysis-method').value,records=filteredRecords().filter(r=>r.method===method&&(method!=='mew'||r.amount>0));
-  const title=period?`${C.displayDate(period[0])} 04:00 〜 ${C.displayDate(period[1])} 04:00`:'全期間';
-  const analysis=AnalysisData.prepare(records,method,$('analysis-actor').value,$('analysis-amount').value,candyMap);
-  ImagePreview.open('アメゲット記録',[MewImage.png(analysis,title,methods[method])]);
- }catch(e){notice('画像を作成できませんでした：'+e.message);}
-};
 
 // 期間の種類は維持し、カレンダー・位置分析を含む集計全体を再描画します。
 $('summary-today').onclick=()=>{$('summary-date').value=C.gameDay(new Date());renderSummary();};

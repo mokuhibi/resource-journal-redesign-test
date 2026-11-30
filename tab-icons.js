@@ -21,6 +21,7 @@ const TabIcons=(()=>{
  paths["bed"]='<path d="M2 4v16" /><path d="M2 8h16a4 4 0 0 1 4 4v8" /><path d="M2 17h20" /><path d="M6 8v9" />';
  paths['arrow-right-left']='<path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" />';
  paths.sparkles='<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" /><path d="M5 3v4" /><path d="M19 17v4" /><path d="M3 5h4" /><path d="M17 19h4" />';
+ paths.undo='<path d="M3 10h11a5 5 0 0 1 0 10h-2" /><path d="m8 5-5 5 5 5" />';
  paths["rotate-ccw"]='<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />';
  paths["image-plus"]="<path d=\"M16 5h6\" />\n  <path d=\"M19 2v6\" />\n  <path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\" />\n  <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />\n  <circle cx=\"9\" cy=\"9\" r=\"2\" />";
  paths.pencil='<path d="m18 2 4 4-14 14-6 2 2-6L18 2Z" /><path d="m14.5 5.5 4 4" />';

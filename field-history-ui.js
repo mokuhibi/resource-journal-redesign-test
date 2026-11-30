@@ -1,6 +1,6 @@
 'use strict';
 const FieldHistoryUI=(()=>{
- let selected='',start='',editing=null,body=null,ready=false,manualDay='',manualField='',bar=null;
+ let selected='',editing=null,body=null,ready=false,manualDay='',manualField='',bar=null;
  const fieldIcons=Object.fromEntries(['ワカクサ本島','シアンの砂浜','トープ洞窟','ウノハナ雪原','ラピスラズリ湖畔','ゴールド旧発電所','アンバー渓谷'].map(name=>[name,'assets/record-fields/'+encodeURIComponent(name)+'.svg']));
  const stamp=date=>Number.isFinite(date.getTime())?C.localInput(date):'';
  function context(date=recordDate()){const key=stamp(date);if(!key)return {field:'',status:'missing',confirmed:false};const day=C.gameDay(date);if(manualDay===day)return {field:manualField,status:'manual',confirmed:false};const selected=state.settings?.recordFieldSelection;if(day===C.gameDay(new Date())&&(selected===''||FieldHistory.fields.includes(selected)))return {field:selected,status:'manual',confirmed:false};return FieldHistory.inherited(state,date);}
@@ -35,7 +35,7 @@ const FieldHistoryUI=(()=>{
   choice.onchange=async()=>{const field=choice.value;if(await commit({...state,settings:{...state.settings,recordFieldSelection:field}},null,false,true)){manualDay=day;manualField=field;sync();render();}else sync();};
  }
 
- function showHistory(root){body=root;if(!selected){selected=C.gameDay(new Date());start=selected.slice(0,7)+'-01';}render();}
+ function showHistory(root){body=root;selected=$('history-date').value||C.gameDay(new Date());render();}
  function open(){SleepUI.selectFieldHistory();}
  function monthOffset(date,offset){const d=new Date(date+'T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+offset);return d.toISOString().slice(0,10);}
  function currentField(){const today=C.gameDay(new Date()),monday=FieldHistory.week(today),candidates=[];
@@ -44,14 +44,40 @@ const FieldHistoryUI=(()=>{
   candidates.sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at||a.order-b.order);const latest=candidates.at(-1);if(latest)return latest;const resolved=FieldHistory.resolve(state,today);return {field:resolved.field,date:resolved.entry?.date||today};
  }
  function render(){
-  if(!body)return;body.replaceChildren();const selectedField=FieldHistory.dayView(state,selected),currentHeading=el('div',undefined,'field-history-current');currentHeading.append(el('time',C.displayDate(selected)),el('strong',FieldHistory.info(selectedField.field).name));body.append(currentHeading);const nav=el('div',undefined,'field-history-nav');nav.append(button('＜',()=>{start=monthOffset(start,-1);render();}),button('今日',()=>{selected=C.gameDay(new Date());start=selected.slice(0,7)+'-01';render();}),button('＞',()=>{start=monthOffset(start,1);render();}));body.append(nav);
+  if(!body)return;body.replaceChildren();
+  const period=historyRange(),kind=$('history-period').value,months=new Set();
+  const addMonth=d=>months.add(d.slice(0,7)+'-01');
+  if(period){
+   addMonth(period[0]);
+  }else{
+   for(const r of state.fieldHistory||[])addMonth(r.date);
+   for(const s of state.sleepSessions||[])if(s.field)addMonth(s.date);
+   for(const d of Object.keys(state.settings.recordFields||{}))if(C.dateOnly(d))addMonth(d);
+   if(!months.size)addMonth(selected);
+  }
+  if(kind==='day'){
+   const current=el('div',undefined,'field-history-current');
+   current.append(el('strong',FieldHistory.info(FieldHistory.dayView(state,selected).field).name));body.append(current);
+  }
   const calendar=el('div',undefined,'field-history-weeks');calendar.setAttribute('aria-label','月ごとのフィールド履歴');
-  const month=el('section'),heading=el('h3',Number(start.slice(0,4))+'年'+Number(start.slice(5,7))+'月'),first=FieldHistory.week(start),end=monthOffset(start,1);month.append(heading);
-  for(let monday=first;monday<end;monday=FieldHistory.add(monday,7)){const row=el('div',undefined,'field-history-days');for(let i=0;i<7;i++){
-   const d=FieldHistory.add(monday,i),v=FieldHistory.dayView(state,d),b=button('',()=>{selected=d;render();});b.dataset.day=d;if(d.slice(0,7)!==start.slice(0,7))b.classList.add('field-history-outside-month');b.setAttribute('aria-pressed',String(selected===d));b.setAttribute('aria-label',C.displayDate(d)+' '+(v.colors.filter(Boolean).map(f=>FieldHistory.info(f).name).join('→')||'未登録'));
-   const alpha=v.confirmed?44:15,colors=v.colors.length?v.colors:[''];b.style.background='linear-gradient(90deg,'+colors.flatMap((f,i)=>{const c=f?'color-mix(in srgb,'+FieldHistory.info(f).color+' '+alpha+'%,var(--mh-surface))':'var(--mh-surface)';return [c+' '+i/colors.length*100+'%',c+' '+(i+1)/colors.length*100+'%'];}).join(',')+')';
-   b.append(el('small',d.slice(8)==='01'?Number(d.slice(5,7))+'月':['月','火','水','木','金','土','日'][i]),el('strong',String(Number(d.slice(8)))));if(v.colors.some(f=>FieldHistory.info(f).ex))b.append(el('small','EX'));row.append(b);
-  }month.append(row);}calendar.append(month);body.append(calendar);
+  for(const start of [...months].sort().reverse()){
+   const month=el('section'),heading=el('h3',Number(start.slice(0,4))+'年'+Number(start.slice(5,7))+'月'),first=FieldHistory.week(start),end=monthOffset(start,1);month.append(heading);
+   for(let monday=first;monday<end;monday=FieldHistory.add(monday,7)){
+    if(period&&(monday>=period[1]||FieldHistory.add(monday,7)<=period[0]))continue;
+    const row=el('div',undefined,'field-history-days');
+    for(let i=0;i<7;i++){
+     const d=FieldHistory.add(monday,i);
+     if((kind!=='week'&&(d<start||d>=end))||(period&&(d<period[0]||d>=period[1]))){row.append(el('span'));continue;}
+     const v=FieldHistory.dayView(state,d),b=button('',()=>PeriodPicker.selectHistory('day',d));
+     b.dataset.day=d;b.setAttribute('aria-pressed',String(kind==='day'&&selected===d));b.setAttribute('aria-label',C.displayDate(d)+' '+(v.colors.filter(Boolean).map(f=>FieldHistory.info(f).name).join('→')||'未登録'));
+     const alpha=v.confirmed?44:15,colors=v.colors.length?v.colors:[''];b.style.background='linear-gradient(90deg,'+colors.flatMap((f,i)=>{const c=f?'color-mix(in srgb,'+FieldHistory.info(f).color+' '+alpha+'%,var(--mh-surface))':'var(--mh-surface)';return [c+' '+i/colors.length*100+'%',c+' '+(i+1)/colors.length*100+'%'];}).join(',')+')';
+     b.append(el('small',d.slice(8)==='01'?Number(d.slice(5,7))+'月':['月','火','水','木','金','土','日'][i]),el('strong',String(Number(d.slice(8)))));if(v.colors.some(f=>FieldHistory.info(f).ex))b.append(el('small','EX'));row.append(b);
+    }
+    month.append(row);
+   }
+   calendar.append(month);
+  }
+  body.append(calendar);
  }
  function details(){
   const view=FieldHistory.dayView(state,selected),box=el('section',undefined,'field-history-detail');box.append(el('h3',C.displayDate(selected)));
