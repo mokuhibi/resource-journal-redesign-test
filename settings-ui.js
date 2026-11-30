@@ -21,7 +21,7 @@ const SettingsUI=(()=>{
  }
  function sync(){
   for(const c of controls){const effective=state.settings[c.group]||(['aggregateCandyActions','aggregateShardActions'].includes(c.group)?state.settings.aggregateActions:undefined),own=effective?.[c.key],saved=own!==false,old=c.legacy.map(p=>p.length===1?state.settings[p[0]]!==false:state.settings[p[0]]?.[p[1]]!==false);if(c.group!=='displayActions'&&C.otherKeys.includes(c.key)&&state.settings.aggregateActions?.other===true)old.fill(true);const parent=C.actionParent(c.key),parentOff=!!parent&&effective?.[parent]===false,allCandySkillsOff=c.group==='aggregateCandyActions'&&c.key==='skills'&&['mew','delibird','copy','metronome'].every(key=>effective?.[key]===false);c.input.checked=!parentOff&&saved&&!allCandySkillsOff&&(own===true||!old.length||old.some(Boolean));c.input.indeterminate=!parentOff&&own===undefined&&saved&&old.some(Boolean)&&old.some(v=>!v);c.input.disabled=parentOff;}
-  const nap=$('show-nap-island');nap.disabled=state.settings.displayActions?.other===false;nap.checked=!nap.disabled&&state.settings.showNapIsland===true;
+  const nap=$('show-nap-island');nap.disabled=state.settings.displayActions?.other===false;nap.checked=!nap.disabled&&state.settings.showNapIsland!==false;
   $('sleep-mode').disabled=!SleepResearch.visible(state);
  }
  return {init,sync};

@@ -136,33 +136,17 @@ const SkillActions=(()=>{
  function mount(){
   const host=$('record-main-view');if(!host)return;
   for(const [key,name] of [['skills','メインスキル'],['other','その他']])if(!$('action-'+key)){const pane=el(key==='other'?'details':'section');pane.id='action-'+key;pane.setAttribute('aria-label',name);host.append(pane);}
-  const other=$('shard-other-form'),cluster=$('cluster-panel');
-  // 元のフォームとハンドラーをそのまま移動。その他のみ折りたたむ。
-  if(other.parentElement.tagName==='DETAILS'){
-   const old=other.parentElement,box=el('div',undefined,'card shard-other-record');old.replaceWith(box);box.append(other);
-  }
-  if(cluster.tagName==='DETAILS'){
-   const box=el('div',undefined,'card record-cluster-panel');box.id=cluster.id;cluster.replaceWith(box);box.append(el('h3','ゆめのかたまり','record-subheading'),...Array.from(cluster.children).filter(n=>n.tagName!=='SUMMARY'));
-  }
-  const root=$('action-other');root.classList.add('shards');
-  if(!root.querySelector('summary')){const heading=el('summary','その他','record-subheading');root.prepend(heading);}
-  root.append(other.parentElement,$('cluster-panel'));
-  if(!root.dataset.otherLayout){
-   root.dataset.otherLayout='split';
-   const clusterForm=$('shard-cluster-form'),size=$('cluster-size').closest('label'),count=$('cluster-count').closest('label');
-   for(const [label,input,title] of [[size,$('cluster-size'),'ゆめのかたまり'],[count,$('cluster-count'),'個数']]){for(const n of [...label.childNodes])if(n.nodeType===3)n.remove();input.setAttribute('aria-label',title);if(input.tagName==='INPUT')input.placeholder=title;}
-   const clusterRow=el('div',undefined,'other-cluster-row');clusterRow.append(size,count);clusterForm.querySelector('.filters').replaceWith(clusterRow);clusterForm.querySelector('.cluster-result-label').hidden=true;
-   const result=$('cluster-amount').closest('.cluster-result-row');clusterRow.append($('cluster-amount'),result.querySelector('button'));result.remove();
-   const methodRow=el('div',undefined,'other-method-row'),saveRow=el('div',undefined,'other-method-row');
-   methodRow.append($('shard-other-kind').closest('label'),$('shard-other-amount').closest('label'));const save=other.querySelector('button[type=submit]');saveRow.append($('shard-other-memo').closest('label'),save);other.append(methodRow,saveRow);
-   $('cluster-panel').querySelector('h3').textContent='ゆめのかたまり';
-  }
-  root.append(other.parentElement);if($('nap-island-details'))root.append($('nap-island-details'));root.append($('cluster-panel'));
-  const select=$('shard-other-kind');
-  for(const option of select.options)if(option.value){const enabled=SummaryExtras.otherVisible(option.value);option.hidden=!enabled;option.disabled=!enabled;}
-  if(select.selectedOptions[0]?.disabled)select.value='';
-  $('cluster-panel').hidden=!SummaryExtras.shardVisible('cluster');other.hidden=!SummaryExtras.shardVisible('other');other.parentElement.hidden=other.hidden;
-
+  const root=$('action-other');if(root.firstElementChild)return;
+  root.classList.add('shards');
+  root.append(el('summary','その他','record-subheading'));
+  OtherRecord.mount(root);
+  // Keep the legacy gift and cluster-use forms available through their existing display settings.
+  const gift=$('shard-other-form'),giftBox=gift.parentElement,cluster=$('cluster-panel');
+  giftBox.querySelector('summary').textContent='プレゼント';
+  for(const option of $('shard-other-kind').options)option.disabled=option.value!=='gift';
+  $('shard-other-kind').value='gift';
+  cluster.querySelector('summary').textContent='ゆめのかたまり';
+  root.append(giftBox,cluster);
  }
  function show(){
   if(!$('record-main-view'))return;
@@ -171,7 +155,10 @@ const SkillActions=(()=>{
   $('action-skills').hidden=!C.actionAllowed(state.settings,'skills','displayActions')&&!recordVisible('help');
   $('action-other').hidden=!C.actionAllowed(state.settings,'other','displayActions');
   let empty=$('record-empty');if(!empty){empty=el('p','表示する記録項目がありません。設定タブから変更できます。','muted');empty.id='record-empty';$('record-main-view').append(empty);}
-  empty.hidden=!$('action-skills').hidden||!$('action-other').hidden&&(!$('cluster-panel').hidden||!$('shard-other-form').hidden||state.settings.showNapIsland===true);
+  empty.hidden=!$('action-skills').hidden||!$('action-other').hidden;
+  $('shard-other-form').parentElement.hidden=state.settings.displayActions?.gift!==true;
+  $('cluster-panel').hidden=state.settings.displayActions?.cluster!==true;
+  OtherRecord.render();
   for(const id of ['record-candy-heading','record-shard-heading','shard-records','research-panel'])if($(id))$(id).hidden=true;
   for(const method of ['mew','delibird','other'])if($(method+'-section'))$(method+'-section').hidden=true;
  }
