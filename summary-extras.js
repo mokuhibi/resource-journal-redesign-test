@@ -79,7 +79,7 @@ const SummaryExtras=(()=>{
   const skills=SkillTimeline.day(state,day).total;
   const shards=C.sum(ShardUI.summaryRecords().filter(r=>C.inRange(r,period)));
   const metrics=el('div',undefined,'record-overview-metrics');
-  for(const [tab,name,count,icon] of [['summary','アメ',candy,'candy'],['skill-analysis','メインスキル',skills,'!'],['shards','ゆめのかけら',shards,'stone']]){
+  for(const [tab,name,count,icon] of [['summary','アメ',candy,'pokemon-candy-total'],['skill-analysis','メインスキル',skills,'!'],['shards','ゆめのかけら',shards,'dream-shard']]){
    const row=el('div',undefined,'record-overview-metric');
    row.dataset.metric=tab;
    const control=button('',()=>openTabScreen(tab),'record-overview-circle');
@@ -87,7 +87,7 @@ const SummaryExtras=(()=>{
    if(icon==='!')control.append(el('span','!','record-overview-exclamation'));
    else{
     const glyph=el('span',undefined,'record-overview-icon');
-    glyph.style.setProperty('--overview-icon','url("assets/record-pokemon/'+icon+'.svg")');
+    glyph.style.setProperty('--overview-icon','url("assets/items/'+icon+'.svg")');
     control.append(glyph);
    }
    const total=el('strong',count.toLocaleString('ja-JP'));total.setAttribute('aria-label',name+' '+count+(tab==='skill-analysis'?'回':'個'));

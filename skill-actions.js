@@ -178,7 +178,7 @@ const SkillActions=(()=>{
  function skillAppearance(p){
   if(copies(p))return ['copy','#ffc600'];
   const mapped=({
-   metronome:['skill-finger','#ffbd00'],energy_s:['flame','#ffa600'],energy_m:['flame','#ffa600'],dream_shard_s:['stone','#ffd300'],
+   metronome:['skill-finger','#ffbd00'],energy_s:['flame','#ffa600'],energy_m:['flame','#ffa600'],dream_shard_s:['skill-shard','#000'],aura_sphere:['skill-shard','#000'],
    ingredient_s:['skill-ingredient','#ffbd00'],energizing_cheer_s:['recovery','#00ed60'],charge_strength_s:['recovery','#00ed60'],energy_all_s:['recovery','#00ed60'],
    cooking_chance_s:['skill-cooking-chance','#ffbd00'],cooking_power_s:['skill-cooking','#ffbd00'],helper_support_s:['skill-support','#ffbd00'],berry_burst:['skill-berry-burst','#ffa600'],
    skill_01:['recovery','#00ed60'],skill_02:['skill-boost-electric','#fede00'],skill_03:['skill-boost-fire','#fe662d'],skill_04:['skill-boost-water','#2a99fe'],
@@ -191,7 +191,7 @@ const SkillActions=(()=>{
   if(mapped)return mapped;
   const name=SK.name(SK.forPokemon(p));
   if(/ゆびをふる/.test(name))return ['skill-finger','#ffbd00'];
-  if(/ゆめのかけら|はどうだん/.test(name))return ['stone','#ffd300'];
+  if(/ゆめのかけら|はどうだん/.test(name))return ['skill-shard','#000'];
   if(/食材セレクト/.test(name))return ['skill-apple-check','#ffbd00'];
   if(/食材/.test(name))return ['skill-ingredient','#ffbd00'];
   if(/料理|おてつだい/.test(name))return ['skill-cooking','#ffbd00'];
@@ -221,7 +221,6 @@ const SkillActions=(()=>{
    if(submit){
     form.querySelector('input[data-pokemon]').placeholder='ゆめのかけら';
     submit.dataset.icon='stone';
-    submit.style.setProperty('--skill-color','#ffbd00');
     submit.classList.add('pokemon-figma-action');
     submit.setAttribute('aria-label',mainSkillText(p)+'を記録');
     submit.replaceChildren(el('span',undefined,'pokemon-figma-icon'));
@@ -256,7 +255,7 @@ const SkillActions=(()=>{
   const head=el('div',undefined,'pokemon-figma-identity'),words=el('div',undefined,'pokemon-figma-words'),badge=el('span',undefined,'pokemon-figma-skill');
   words.append(el('strong',p.nickname?.trim()||C.speciesName(p.species)),el('small',C.speciesName(p.species)));
   badge.append(el('span','Lv.'+C.recordProfile(p).skillLevel));
-  const candy=button('',()=>record('help',slot,2),'pokemon-figma-candy');candy.type='button';candy.setAttribute('aria-label',recordPosition(slot)+' '+C.speciesName(p.species)+'のアメ拾いを記録');candy.disabled=!recordVisible('help')||!Object.hasOwn(candyMap,p.species);PokemonTypes.apply(candy,p.species);candy.append(el('span',undefined,'pokemon-figma-icon'));
+  const candy=button('',()=>record('help',slot,2),'pokemon-figma-candy');candy.type='button';candy.setAttribute('aria-label',recordPosition(slot)+' '+C.speciesName(p.species)+'のアメ拾いを記録');candy.disabled=!recordVisible('help')||!Object.hasOwn(candyMap,p.species);candy.append(ItemIcons.typed('pokemon-candy',PokemonTypes.type(p.species)));
   head.append(words,badge,candy);return head;
  }
  function activationCount(date){

@@ -272,15 +272,14 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .pokemon-figma-skill>span:last-child{padding:1px 5px;border:1px solid #bfbfbf;border-radius:10px;background:#fefefe}
 #record #action-skills .pokemon-figma-candy,#record #action-skills .pokemon-figma-action{display:grid;place-items:center;flex:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1px solid #bfbfbf;border-radius:50%;box-shadow:0 1px 0 #888;background:#fefefe;color:#555;cursor:pointer}
 #record #action-skills .pokemon-figma-candy{grid-column:2;grid-row:1/-1;align-self:end;margin:0}
-#record #action-skills .pokemon-figma-candy>.pokemon-figma-icon,#record #action-skills .pokemon-figma-action>.pokemon-figma-icon{display:block;width:27px;height:27px;background:var(--skill-color,currentColor);mask-size:contain;mask-position:center;mask-repeat:no-repeat}
-#record #action-skills .pokemon-figma-candy>.pokemon-figma-icon{background:var(--pokemon-type-color,#555);mask-image:url('assets/record-pokemon/candy.svg')}
+#record #action-skills .pokemon-figma-action>.pokemon-figma-icon{display:block;width:27px;height:27px;background:var(--skill-color,currentColor);mask-size:contain;mask-position:center;mask-repeat:no-repeat}
+#record #action-skills .pokemon-figma-candy>.item-icon{display:block;width:27px;height:27px}
 #record #action-skills .pokemon-figma-controls{display:flex;align-items:end;justify-content:flex-start;min-width:0;min-height:40px}
 #record #action-skills .pokemon-figma-row:not(.figma-mew):not(.figma-delibird):not(.figma-copy)>.pokemon-figma-controls{justify-content:flex-end;padding-right:4px}
 #record #action-skills .pokemon-figma-row .pokemon-figma-action:not(:disabled){background:#fefefe;color:#555;border-color:#bfbfbf}
 #record #action-skills .pokemon-figma-row .pokemon-figma-candy:not(:disabled){background:#fefefe;color:#555;border-color:#bfbfbf}
 #record #action-skills .pokemon-figma-row button:active:not(:disabled){background:#f2f2f2}
 #record #action-skills [data-icon=flame]>.pokemon-figma-icon{mask-image:url('assets/record-pokemon/flame.svg')}
-#record #action-skills [data-icon=stone]>.pokemon-figma-icon{mask-image:url('assets/record-pokemon/stone.svg')}
 #record #action-skills [data-icon=apple]>.pokemon-figma-icon{mask-image:url('assets/record-pokemon/apple.svg')}
 #record #action-skills [data-icon=ingredient]>.pokemon-figma-icon{mask-image:url('assets/record-pokemon/ingredient.svg')}
 #record #action-skills [data-icon=recovery]>.pokemon-figma-icon{mask-image:url('assets/record-pokemon/recovery.svg')}
@@ -291,7 +290,7 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .pokemon-figma-action[data-skill-svg]>.pokemon-figma-icon{background:var(--skill-svg) center/contain no-repeat;mask:none}
 #record #action-skills .pokemon-figma-skill[data-icon=metronome]>.pokemon-figma-icon{mask:none;background:var(--skill-color)}
 #record #action-skills .pokemon-figma-skill[data-icon=flame]>.pokemon-figma-icon::after,#record #action-skills .pokemon-figma-skill[data-icon=metronome]>.pokemon-figma-icon::after{mask-image:url('assets/record-pokemon/flame.svg')}
-#record #action-skills .pokemon-figma-skill[data-icon=stone]>.pokemon-figma-icon::after{mask-image:url('assets/record-pokemon/stone.svg')}
+#record #action-skills .pokemon-figma-skill[data-icon=skill-shard]>.pokemon-figma-icon::after{background:url('assets/record-pokemon/skill-shard.svg') center/contain no-repeat}
 #record #action-skills .pokemon-figma-skill[data-icon=apple]>.pokemon-figma-icon::after{mask-image:url('assets/record-pokemon/apple.svg')}
 #record #action-skills .pokemon-figma-skill[data-icon=ingredient]>.pokemon-figma-icon::after{mask-image:url('assets/record-pokemon/ingredient.svg')}
 #record #action-skills .pokemon-figma-skill[data-icon=recovery]>.pokemon-figma-icon::after{mask-image:url('assets/record-pokemon/recovery.svg')}
@@ -433,5 +432,6 @@ body .tabs .tab-icon{width:12px;height:12px}
 #record #action-skills .figma-copy-lucky .figma-lucky-choice button{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border:1px solid #bfbfbf;border-radius:50%;box-shadow:0 1px 0 #888;background:#fefefe}
 #record #action-skills .figma-copy-lucky .figma-lucky-choice .pokemon-figma-icon{display:block;width:27px;height:27px;background:#f5bd00;mask-size:contain;mask-position:center;mask-repeat:no-repeat}
 #record #action-skills .figma-copy-lucky .figma-lucky-choice [data-skill-svg]>.pokemon-figma-icon{background:var(--skill-svg) center/contain no-repeat;mask:none}
-#record #action-skills .figma-copy-lucky .figma-lucky-choice [data-icon=stone] .pokemon-figma-icon{mask-image:url('assets/record-pokemon/stone.svg')}
+#record #action-skills [data-icon=stone]>.pokemon-figma-icon,
+#record #action-skills .figma-copy-lucky .figma-lucky-choice [data-icon=stone]>.pokemon-figma-icon{background:url('assets/record-pokemon/skill-shard.svg') center/contain no-repeat;mask:none}
 #record #action-skills .figma-copy-lucky .figma-lucky-choice [data-icon=apple] .pokemon-figma-icon{mask-image:url('assets/record-pokemon/apple.svg')}
