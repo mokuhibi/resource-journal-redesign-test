@@ -58,5 +58,14 @@
 #record #action-other .other-design-results button{display:block;width:100%;min-height:40px;margin:0;text-align:left}
 #record #action-other #nap-island-section{padding:0;margin-bottom:12px}
 #record #action-other .other-design-shop .other-design-row{min-height:41px}
-#app-panel .other-mission-choice{display:flex;align-items:center;justify-content:space-between;gap:6px}
-#app-panel .other-mission-choice span{overflow-wrap:anywhere}
+#record #action-other .other-mission-label{display:block;color:#555;font-size:10px}
+#record #action-other .other-design-row .other-design-currency.is-display-only{opacity:1}
+#app-panel .other-mission-form{display:grid;gap:10px}
+#app-panel .other-mission-form fieldset{min-width:0;margin:0 0 8px;padding:6px 8px}
+#app-panel .other-mission-form label{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+#app-panel .other-mission-form input:not([type=checkbox]),#app-panel .other-mission-form select{width:100%;min-width:0;margin:0;font-size:16px}
+#app-panel .other-mission-controls,#app-panel .other-mission-values{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+#app-panel .other-mission-values{grid-template-columns:minmax(0,1fr) minmax(62px,27%)}
+#app-panel .other-mission-types:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#app-panel .other-mission-choice{display:grid;gap:4px;padding-block:5px}
+#app-panel .other-mission-choice label:has(>input[type=checkbox]){display:flex;align-items:center;justify-content:space-between}

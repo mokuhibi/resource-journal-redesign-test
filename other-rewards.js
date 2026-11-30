@@ -1,19 +1,27 @@
 'use strict';
 // Item acquisitions stay separate from spendable candy and dream shard totals.
 const OtherRewards=(()=>{
+ const W=typeof WeeklyMissions!=='undefined'?WeeklyMissions:require('./weekly-missions.js');
  const items=Object.freeze({
   'handy-candy-s':'ばんのうアメS','handy-candy-m':'ばんのうアメM','handy-candy-l':'ばんのうアメL',
   'dream-shard':'ゆめのかけら','dream-cluster-s':'ゆめのかたまりS','dream-cluster-m':'ゆめのかたまりM','dream-cluster-l':'ゆめのかたまりL',
-  'pokemon-candy':'ポケモンのアメ','type-candy-s':'タイプのアメS'
+  'pokemon-candy':'ポケモンのアメ','type-candy-s':'タイプのアメS','diamond':'ダイヤ','pokemon-incense':'ポケモンのおこう'
  });
  const sources=Object.freeze({mission:'ミッション',shop:'ショップ',nap_island:'おひるね島',achievement:'アチーブメント'});
  const amountValid=n=>Number.isSafeInteger(n)&&n>=1&&n<=1000000000;
  const missionKey=name=>name.normalize('NFKC').replace(/\s+/g,'');
- const missionItems=['dream-shard','dream-cluster-s','dream-cluster-m','dream-cluster-l','handy-candy-s','handy-candy-m','handy-candy-l'];
- const rankValid=n=>Number.isInteger(n)&&n>=1&&n<=70;
+ const missionItems=['dream-shard','dream-cluster-s','dream-cluster-m','dream-cluster-l','handy-candy-s','handy-candy-m','handy-candy-l','type-candy-s','diamond','pokemon-incense'];
  const weekFor=(date,core)=>core.range('week',core.gameDay(date))[0];
  function claimed(state,week,mission){
   return [state.shardRecords||[],state.itemRewards||[]].some(records=>records.some(r=>r.missionWeek===week&&r.missionKey===mission.key));
+ }
+ function weekEntries(state,week,rank){
+  const rows=[...(state.weeklyMissions?.[week]||[])];
+  for(const r of [...(state.shardRecords||[]),...(state.itemRewards||[])]){
+   if(r.missionWeek!==week||rows.some(m=>m.key===r.missionKey))continue;
+   rows.push({key:r.missionKey,name:r.missionName||r.memo||r.missionKey,item:r.item||'dream-shard',amount:r.amount,rank:W.rankValid(r.researchRank)?r.researchRank:rank,...(r.type?{type:r.type}:{})});
+  }
+  return rows;
  }
  // https://www.pokemonsleep.net/news/343537373233373831313231353732383730/
  // https://www.pokemonsleep.net/news/343537363134323332383531303534353935/
@@ -26,6 +34,9 @@ const OtherRewards=(()=>{
  }));
  const shop={
   normal:[
+   // The supplied screen specifies the tracked reward and quantities, with no price.
+   {id:'standard-sleep-research',title:'睡眠リサーチパック',start:-Infinity,end:Infinity,items:[['dream-cluster-s',1]]},
+   {id:'standard-snorlax-raising',title:'カビゴン育成パック',start:-Infinity,end:Infinity,items:[['dream-cluster-s',1]]},
    ...packOffers('shard-week-3','ゆめのかけらGETウィークパック{size} vol.3','2026-11-22T04:00','2026-12-01T04:00',[
     ['S',250,3,[['dream-cluster-s',4]]],['M',1200,1,[['dream-cluster-m',2],['dream-cluster-s',3]]],['L',3000,1,[['dream-cluster-l',1],['dream-cluster-m',2]]]
    ]),
@@ -44,24 +55,39 @@ const OtherRewards=(()=>{
  const shopOffers=(mode,date)=>shop[mode].filter(offer=>date>=offer.start&&date<offer.end);
  const purchaseCount=(state,offer)=>new Set((state.itemRewards||[]).filter(r=>r.shopId===offer.id).map(r=>r.shopPurchase)).size;
  function validate(state,core,types,map){
+  const validType=t=>Object.hasOwn(types.colors,t);
+  const validWeek=week=>core.dateOnly(week)&&core.range('week',week)[0]===week;
   if(state.itemRewards!==undefined){
    const records=state.itemRewards,ids=new Set();
    if(!Array.isArray(records))throw Error('道具の履歴');
    for(const r of records){
     if(!r||typeof r.id!=='string'||!r.id||ids.has(r.id)||typeof r.datetime!=='string'||!Number.isFinite(Date.parse(r.datetime))||!Object.hasOwn(sources,r.source)||!Object.hasOwn(items,r.item)||['dream-shard','pokemon-candy'].includes(r.item)||!amountValid(r.amount))throw Error('道具の履歴');
     if(r.species!==undefined&&!Object.hasOwn(map,r.species))throw Error('道具の記録対象');
-    if(r.item==='type-candy-s'&&(!Object.hasOwn(types.colors,r.type)||!r.species))throw Error('タイプのアメの履歴');
+    if(r.item==='type-candy-s'&&(!validType(r.type)||r.source!=='mission'&&!r.species))throw Error('タイプのアメの履歴');
     if(r.source==='shop'&&(typeof r.shopId!=='string'||typeof r.shopPurchase!=='string'||!amountValid(r.shopCost)||!['diamond','sleep-point'].includes(r.shopCurrency)))throw Error('ショップの履歴');
     ids.add(r.id);
+   }
+  }
+  if(state.weeklyMissionSettings!==undefined){
+   const settings=state.weeklyMissionSettings,F=typeof FieldHistory!=='undefined'?FieldHistory:require('./field-history.js');
+   if(!settings||typeof settings!=='object'||Array.isArray(settings))throw Error('週のミッション設定');
+   for(const [week,s] of Object.entries(settings)){
+    if(!validWeek(week)||!s||!W.rankValid(s.rank)||s.field!==''&&!F.fields.includes(s.field)||!Array.isArray(s.types)||s.types.length!==3||s.types.some(t=>t!==''&&!validType(t)))throw Error('週のミッション設定');
+    const selected=s.types.filter(Boolean);
+    if(new Set(selected).size!==selected.length||selected.length&&!F.info(s.field).ex)throw Error('週のミッション設定');
    }
   }
   if(state.weeklyMissions!==undefined){
    if(!state.weeklyMissions||Array.isArray(state.weeklyMissions)||typeof state.weeklyMissions!=='object')throw Error('ウィークリーミッション');
    for(const [week,rows] of Object.entries(state.weeklyMissions)){
-    if(!core.dateOnly(week)||core.range('week',week)[0]!==week||!Array.isArray(rows))throw Error('ウィークリーミッションの週');
-    const keys=new Set();
+    if(!validWeek(week)||!Array.isArray(rows))throw Error('ウィークリーミッションの週');
+    const keys=new Set(),templates=new Set();
     for(const m of rows){
-     if(!m||typeof m.name!=='string'||m.name.length>120||!m.key||m.key.length>120||m.key!==missionKey(m.name)||keys.has(m.key)||!missionItems.includes(m.item)||!amountValid(m.amount)||!rankValid(m.rank))throw Error('ウィークリーミッション');
+     if(!m||typeof m.name!=='string'||!missionKey(m.name)||m.name.length>120||typeof m.key!=='string'||!m.key||m.key.length>120||keys.has(m.key)||!missionItems.includes(m.item)||!amountValid(m.amount)||!W.rankValid(m.rank)||m.item==='type-candy-s'&&!validType(m.type))throw Error('ウィークリーミッション');
+     if(m.template!==undefined){
+      if(!Object.hasOwn(W.labels,m.template)||templates.has(m.template))throw Error('ウィークリーミッションの重複');
+      templates.add(m.template);
+     }else if(m.manual!==true&&m.key!==missionKey(m.name))throw Error('ウィークリーミッション');
      keys.add(m.key);
     }
    }
@@ -69,12 +95,12 @@ const OtherRewards=(()=>{
   const claims=new Set();
   for(const r of [...(state.itemRewards||[]),...(state.shardRecords||[])]){
    if(r.missionKey===undefined&&r.missionWeek===undefined)continue;
-   if((r.source||r.otherKind)!=='mission'||!core.dateOnly(r.missionWeek)||core.range('week',r.missionWeek)[0]!==r.missionWeek||typeof r.missionKey!=='string'||!r.missionKey||r.missionKey.length>120)throw Error('ミッション報酬の履歴');
+   if((r.source||r.otherKind)!=='mission'||!validWeek(r.missionWeek)||typeof r.missionKey!=='string'||!r.missionKey||r.missionKey.length>120)throw Error('ミッション報酬の履歴');
    const key=JSON.stringify([r.missionWeek,r.missionKey]);
    if(claims.has(key))throw Error('ウィークリーミッション報酬の重複');
    claims.add(key);
   }
  }
- return {items,sources,amountValid,missionItems,missionKey,weekFor,claimed,shopOffers,purchaseCount,validate};
+ return {items,sources,amountValid,missionItems,missionKey,weekFor,claimed,weekEntries,shopOffers,purchaseCount,validate};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=OtherRewards;

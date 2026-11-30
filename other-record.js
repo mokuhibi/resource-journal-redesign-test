@@ -1,6 +1,6 @@
 'use strict';
 const OtherRecord=(()=>{
- const R=OtherRewards;
+ const R=OtherRewards,W=WeeklyMissions;
  let selected='',shopMode='normal',missionMode='weekly';
  let ui;
  const eventMissions=[];
@@ -14,7 +14,11 @@ const OtherRecord=(()=>{
   }
   return R.items[item];
  }
- const icon=(item,species)=>['pokemon-candy','type-candy-s'].includes(item)?ItemIcons.typed(item,type(species)):image(item);
+ function icon(item,species,candyType=type(species)){
+  if(['pokemon-candy','type-candy-s'].includes(item))return ItemIcons.typed(item,candyType);
+  if(item==='pokemon-incense'){const node=el('span');TabIcons.add(node,'sparkles');return node;}
+  return image(item);
+ }
  function quantity(id,name){
   const input=el('input');Object.assign(input,{id,type:'number',inputMode:'numeric',min:'1',max:'1000000000',step:'1',required:true});
   input.setAttribute('aria-label',name+'の個数');return input;
@@ -44,8 +48,10 @@ const OtherRecord=(()=>{
  function modeButton(text,action){
   const b=button(text,action,'other-design-mode');b.setAttribute('aria-pressed','false');return b;
  }
- function rewardBadge(item,amount,species){
-  const b=el('span',undefined,'other-design-reward');b.append(icon(item,species));
+ function rewardBadge(item,amount,species,candyType=type(species)){
+  const b=el('span',undefined,'other-design-reward');b.append(icon(item,species,candyType));
+  b.setAttribute('role','img');
+  b.setAttribute('aria-label',title(item,species,candyType)+(amount===undefined?'':' ×'+amount));
   if(amount!==undefined)b.append(el('span','×'+amount.toLocaleString('ja-JP')));
   return b;
  }
@@ -60,6 +66,7 @@ const OtherRecord=(()=>{
    if(!speciesRequired)return;
    if(['pokemon-candy','type-candy-s'].includes(item)){
     art.replaceChildren(icon(item,selected));label.textContent=title(item,selected);
+    art.setAttribute('aria-label',label.textContent);
     input.setAttribute('aria-label',label.textContent+'の個数');
     ok.setAttribute('aria-label',label.textContent+'を記録');
    }
@@ -96,44 +103,149 @@ const OtherRecord=(()=>{
   };
   return part;
  }
+ const labeled=(text,input)=>{const label=el('label',text);label.append(input);return label;};
  function missionDialog(){
-  const date=recordDate(),rank=state.settings.researchRank;
+  const date=recordDate();
   if(!Number.isFinite(date.getTime()))return;
-  if(!DreamClusters.validRank(rank)){notice('設定でリサーチランクを設定してください。',true);return;}
-  const week=R.weekFor(date,C);
+  const week=R.weekFor(date,C),saved=state.weeklyMissionSettings?.[week],rank=W.initialRank(state,week);
+  const field=saved?.field??FieldHistoryUI.field(date);
+  const typeNames=RegistrationDesign.typeNames,types=Object.entries(typeNames).map(([id,text])=>({id,text}));
+  const draft={rank,field:FieldHistory.fields.includes(field)?field:'',types:[...(saved?.types||['','',''])]};
+  const existing=R.weekEntries(state,week,rank);
+  const picked=new Set(saved?existing.map(m=>m.template).filter(Boolean):W.fixed);
+  if(saved)W.expert.forEach((id,i)=>{if(saved.types[i]&&!picked.has(id))picked.add('skip:'+id);});
+  const linked=new Map(existing.filter(m=>m.template).map(m=>[m.template,m]));
+  const manual=existing.filter(m=>m.manual&&!m.template).map(m=>({...m}));
+  const legacy=existing.filter(m=>!m.template&&!m.manual);
+  const overrides=new Map();
+  const defaults=W.candidates(rank,draft.types,typeNames);
+  for(const [id,m] of linked){
+   const base=defaults.find(candidate=>candidate.template===id);
+   if(!base||R.claimed(state,week,m))continue;
+   overrides.set(id,{...(m.name!==base.name?{name:m.name}:{}),...(m.amount!==base.amount?{amount:m.amount}:{})});
+  }
   AppPanels.open('ウィークリーミッション',body=>{
-   const draw=()=>{
-    const current=state.weeklyMissions?.[week]||[];
-    body.replaceChildren(el('p',C.displayDate(week)+' · リサーチランク '+rank));
-    for(const entry of current){
-     const row=el('div',undefined,'other-mission-choice');
-     const remove=button('削除',async()=>{
-      const next=(state.weeklyMissions?.[week]||[]).filter(m=>m.key!==entry.key);
-      if(!R.claimed(state,week,entry)&&await commit({...state,weeklyMissions:{...state.weeklyMissions,[week]:next}},null))draw();
-     });
-     remove.disabled=R.claimed(state,week,entry);
-     row.append(el('span',entry.name),remove);body.append(row);
+   const form=el('form',undefined,'other-mission-form'),controls=el('div',undefined,'other-mission-controls');
+   const rankInput=el('input'),fieldInput=el('select'),list=el('div'),review=el('div');
+   const submit=el('button','週の設定を保存');submit.type='submit';
+   Object.assign(rankInput,{type:'number',inputMode:'numeric',min:'1',max:'70',required:true,value:rank??''});
+   optionList(fieldInput,FieldHistory.definitions.map(f=>({id:f.id,text:f.name})),draft.field,'フィールド未設定');
+   controls.append(labeled('リサーチランク',rankInput),labeled('対象フィールド',fieldInput));
+   const typeFields=el('div',undefined,'other-mission-types');
+   const typeInputs=W.expert.map((id,i)=>{
+    const input=el('select');
+    optionList(input,types,draft.types[i],'未選択');
+    input.onchange=()=>{draft.types[i]=input.value;draw();};
+    typeFields.append(labeled(W.labels[id],input));return input;
+   });
+   const addManual=button('手入力を追加',()=>{
+    manual.push({key:'manual:'+uid(),manual:true,name:'',item:'dream-shard',amount:'',rank:draft.rank});
+    draw();list.querySelector('.other-mission-manual:last-child input')?.focus();
+   });
+   form.append(controls,typeFields,review,list,addManual,submit);
+   body.append(el('p',C.displayDate(week)+'の週'),form);
+   rankInput.oninput=()=>{draft.rank=Number(rankInput.value);draw();};
+   fieldInput.onchange=()=>{
+    draft.field=fieldInput.value;
+    draft.types.fill('');
+    for(const input of typeInputs)input.value='';
+    for(const id of W.expert){picked.delete('skip:'+id);overrides.delete(id);}
+    draw();
+   };
+   const decisions=new Map();
+   function draw(){
+    const isEx=FieldHistory.info(draft.field).ex;
+    typeFields.hidden=!isEx;
+    const candidates=W.candidates(draft.rank,isEx?draft.types:[],typeNames);
+    review.replaceChildren();list.replaceChildren();
+    for(const old of legacy){
+     const available=candidates.filter(m=>m.item===old.item&&!linked.has(m.template)&&(m.item!=='type-candy-s'||m.type===old.type));
+     const exact=available.find(m=>R.missionKey(m.name)===R.missionKey(old.name));
+     if(decisions.get(old.key)!=='manual'&&!available.some(m=>m.template===decisions.get(old.key)))decisions.delete(old.key);
+     if(!decisions.has(old.key)&&exact)decisions.set(old.key,exact.template);
+     const choice=el('select');
+     optionList(choice,[{id:'manual',text:'別の手入力として保持'},...available.map(m=>({id:m.template,text:W.labels[m.template]}))],decisions.get(old.key),'既存の記録との対応を選択');
+     choice.required=true;choice.onchange=()=>{decisions.set(old.key,choice.value);draw();};
+     review.append(labeled(old.name+(R.claimed(state,week,old)?'（受取済み）':''),choice));
     }
-    const form=el('form'),name=el('input'),item=el('select'),amount=quantity('weekly-mission-amount','報酬'),submit=el('button','追加');
-    Object.assign(name,{type:'text',required:true,maxLength:120});submit.type='submit';
-    for(const key of R.missionItems)item.add(new Option(R.items[key],key));
-    for(const [text,control] of [['ゲーム内の達成条件',name],['報酬',item],['個数',amount]]){
-     const label=el('label',text);label.append(control);form.append(label);
+    const assigned=new Map(legacy.filter(m=>decisions.get(m.key)&&decisions.get(m.key)!=='manual').map(m=>[decisions.get(m.key),m]));
+    const active=[];
+    function group(heading,ids){
+     const box=el('fieldset');box.append(el('legend',heading));list.append(box);
+     for(const id of ids){
+      const base=candidates.find(m=>m.template===id);
+      const old=linked.get(id)||assigned.get(id),done=old&&R.claimed(state,week,old);
+      if(!base&&!done)continue;
+      const entry=done?{...old,template:id}:{...base,...old&&{key:old.key},...assigned.has(id)&&{name:old.name,amount:old.amount},...overrides.get(id)};
+     const checked=done||assigned.has(id)||(W.expert.includes(id)?!picked.has('skip:'+id):picked.has(id));
+      const toggle=el('input');toggle.type='checkbox';toggle.checked=!!checked;toggle.disabled=!!done||assigned.has(id);
+      toggle.onchange=()=>{
+       const key=W.expert.includes(id)?'skip:'+id:id;
+       if(toggle.checked!==W.expert.includes(id))picked.add(key);else picked.delete(key);
+       draw();
+      };
+      const row=el('div',undefined,'other-mission-choice');
+      row.append(labeled(W.labels[id]+(done?'（受取済み）':''),toggle));
+      box.append(row);
+      if(checked){
+       editRow(row,entry,done,updates=>overrides.set(id,{...overrides.get(id),...updates}));
+       active.push(entry);
+      }
+     }
     }
-    form.append(submit);body.append(form);
+    group('カビゴン評価',W.fixed);
+    const count=W.random.filter(id=>picked.has(id)||assigned.has(id)).length;
+    group('今週出現したミッション '+count+'件 / 目安5件',W.random);
+    if(isEx||W.expert.some(id=>linked.has(id)))group('EX追加ミッション',W.expert);
+    for(const entry of manual){
+     const row=el('fieldset',undefined,'other-mission-choice other-mission-manual'),done=R.claimed(state,week,entry);
+     row.append(el('legend',done?'手入力（受取済み）':'手入力'));
+     const reward=el('select'),candyType=el('select');
+     optionList(reward,R.missionItems.map(id=>({id,text:R.items[id]})),entry.item);
+     optionList(candyType,types,entry.type,'タイプを選択');
+     reward.disabled=candyType.disabled=done;
+     reward.onchange=()=>{entry.item=reward.value;if(entry.item!=='type-candy-s')delete entry.type;draw();};
+     candyType.required=entry.item==='type-candy-s';candyType.onchange=()=>{entry.type=candyType.value;};
+     row.append(labeled('報酬',reward));
+     if(candyType.required)row.append(labeled('アメのタイプ',candyType));
+     editRow(row,entry,done,updates=>Object.assign(entry,updates));
+     if(!done)row.append(button('削除',()=>{manual.splice(manual.indexOf(entry),1);draw();}));
+     list.append(row);
+    }
     form.onsubmit=async e=>{
      e.preventDefault();
-     const value=name.value.trim(),key=R.missionKey(value),n=Number(amount.value);
-     if(!key||key.length>120||!R.amountValid(n)||!R.missionItems.includes(item.value)){notice('達成条件と報酬の個数を確認してください。',true);return;}
-     const rows=state.weeklyMissions?.[week]||[];
-     if(rows.some(m=>m.key===key)||R.claimed(state,week,{key})){notice('同じミッションが登録されています。',true);return;}
+     if(!W.rankValid(draft.rank)||R.weekFor(recordDate(),C)!==week){notice('対象の週とリサーチランクを確認してください。',true);return;}
+     const selected=draft.types.filter(Boolean);
+     if(new Set(selected).size!==selected.length){notice('EXの好物タイプはそれぞれ異なるタイプを選択してください。',true);return;}
+     if(legacy.some(m=>!decisions.get(m.key))||assigned.size!==legacy.filter(m=>decisions.get(m.key)!=='manual').length){
+      notice('旧ミッションと自動候補の対応を1件ずつ指定してください。',true);return;
+     }
+     const rows=[
+      ...active,
+      ...manual.map(m=>({...m,rank:R.claimed(state,week,m)?m.rank:draft.rank})),
+      ...legacy.filter(m=>decisions.get(m.key)==='manual').map(m=>({...m,manual:true,rank:W.rankValid(m.rank)?m.rank:draft.rank}))
+     ].map(m=>({...m,name:m.name.trim(),rank:W.rankValid(m.rank)?m.rank:draft.rank}));
+     const names=new Set(rows.map(m=>R.missionKey(m.name)));
+     if(names.has('')||names.size!==rows.length||rows.some(m=>!R.amountValid(m.amount))){
+      notice('達成条件の重複や報酬数量を確認してください。',true);return;
+     }
      submit.disabled=true;
-     if(await commit({...state,weeklyMissions:{...state.weeklyMissions,[week]:[...rows,{key,name:value,item:item.value,amount:n,rank}]}},null))draw();
+     const next={...state,weeklyMissionSettings:{...state.weeklyMissionSettings,[week]:{...draft,types:[...draft.types]}},weeklyMissions:{...state.weeklyMissions,[week]:rows}};
+     if(await commit(next,null))AppPanels.close();
      else submit.disabled=false;
     };
-   };
+   }
    draw();
   });
+ }
+ function editRow(row,entry,done,change){
+  const controls=el('div',undefined,'other-mission-values'),name=el('input'),amount=quantity('','報酬');
+  Object.assign(name,{type:'text',required:true,maxLength:120,value:entry.name,disabled:!!done});
+  amount.value=entry.amount;amount.disabled=!!done;
+  name.oninput=()=>{entry.name=name.value;change({name:entry.name});};
+  amount.oninput=()=>{entry.amount=Number(amount.value);change({amount:entry.amount});};
+  controls.append(labeled('達成条件',name),labeled('数量',amount));
+  row.append(controls,el('small',title(entry.item,'',entry.type)));
  }
  function renderMissions(date){
   const m=ui.mission;
@@ -150,17 +262,20 @@ const OtherRecord=(()=>{
     try{
      await save('mission',entry.item,entry.amount,{
       missionWeek:week,missionKey:entry.key,researchRank:entry.rank,
+      ...(entry.type?{type:entry.type}:{}),
       ...(entry.item==='dream-shard'?{memo:entry.name}:{missionName:entry.name})
      },now);
     }finally{check.disabled=R.claimed(state,week,entry);}
    },'other-design-action');
    check.disabled=done;check.setAttribute('aria-label',entry.name+(done?' 記録済み':'の報酬を記録'));
-   row.classList.toggle('is-recorded',done);row.append(rewardBadge(entry.item,entry.amount),el('strong',entry.name),check);m.body.append(row);
+   const description=el('strong',entry.name);
+   if(entry.template)description.prepend(el('small',W.labels[entry.template],'other-mission-label'));
+   row.classList.toggle('is-recorded',done);row.append(rewardBadge(entry.item,entry.amount,'',entry.type),description,check);m.body.append(row);
   }
  }
  async function buy(offer,mode,control){
   const date=recordDate();
-  if(control.disabled||!R.shopOffers(mode,date).includes(offer)||R.purchaseCount(state,offer)>=(offer.limit??Infinity))return;
+  if(control.disabled||!R.amountValid(offer.cost)||!R.shopOffers(mode,date).includes(offer)||R.purchaseCount(state,offer)>=(offer.limit??Infinity))return;
   if(!confirm(offer.title+'の取得を記録しますか？'))return;
   control.disabled=true;
   const shopPurchase=uid(),items=offer.items.map(([item,amount])=>itemData(item,amount,'shop',date,{
@@ -176,8 +291,9 @@ const OtherRecord=(()=>{
    const row=el('div',undefined,'other-design-row'),icons=el('span',undefined,'other-design-shop-rewards');
    for(const [item,amount] of offer.items)icons.append(rewardBadge(item,amount));
    const buyButton=button('',()=>buy(offer,mode,buyButton),'other-design-action other-design-currency');
-   buyButton.append(image(currency));buyButton.disabled=R.purchaseCount(state,offer)>=(offer.limit??Infinity);
-   buyButton.setAttribute('aria-label',offer.title+' '+offer.cost+' '+(mode==='normal'?'ダイヤ':'スリープポイント')+'の取得を記録');
+   buyButton.append(image(currency));buyButton.disabled=!R.amountValid(offer.cost)||R.purchaseCount(state,offer)>=(offer.limit??Infinity);
+   if(offer.cost===undefined){buyButton.classList.add('is-display-only');buyButton.title='価格未確認';}
+   buyButton.setAttribute('aria-label',offer.cost===undefined?offer.title+'（価格未確認）':offer.title+' '+offer.cost+' '+(mode==='normal'?'ダイヤ':'スリープポイント')+'の取得を記録');
    row.append(icons,el('strong',offer.title),buyButton);shop.body.append(row);
   }
  }
