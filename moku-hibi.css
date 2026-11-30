@@ -1,7 +1,7 @@
 /* MOKU HIBI shared design tokens. See DESIGN_GUIDELINES.md.
    This final layer defines shared UI and source colours; calculations and saved data are unchanged. */
 :root{
- --mh-bg:#FAF9F6;--mh-surface:#FFFFFF;--mh-text:#333333;--mh-muted:#777777;
+ --mh-bg:#FAF9F6;--mh-header-bg:#f2faf6;--mh-surface:#FFFFFF;--mh-text:#333333;--mh-muted:#777777;
  --resource-candy:#DC9EB5;--resource-shard:#E5C96C;
  --resource-candy-bg:#FAEFF3;--resource-shard-bg:#FCF8E8;
  --editorial-candy:var(--resource-candy);--editorial-shard:var(--resource-shard);
@@ -288,7 +288,11 @@ body :is(input[placeholder],textarea[placeholder]):placeholder-shown{text-align:
 body :is(input[type=text],input[type=search],input[type=email],input[type=url],input:not([type]),textarea):not(.comma-input):not([inputmode=numeric]):not([readonly]){text-align:left}
 
 /* Figma「01記録-01記録」: 共通ヘッダーと記録サブタブ。 */
-body .app>.app-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;width:calc(100% + 2 * var(--mh-gutter));height:50px;margin:0 calc(-1 * var(--mh-gutter));padding:0 10px 0 12px;border-bottom:2px solid #00c77a;background:#f2faf6;font-family:var(--mh-font)}
+body .app>.app-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;width:calc(100% + 2 * var(--mh-gutter));height:50px;margin:0 calc(-1 * var(--mh-gutter));padding:0 10px 0 12px;border-bottom:2px solid #00c77a;background:var(--mh-header-bg);font-family:var(--mh-font)}
+/* Home Screen apps can draw behind the system status bar. */
+@media (display-mode: standalone){
+ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--mh-header-bg);z-index:50;pointer-events:none}
+}
 body .app>.app-header h1{max-width:none;margin:0;color:#00bb70;font-size:16px;font-weight:700;line-height:24px;letter-spacing:0;white-space:nowrap}
 body .app>.app-header .release-controls{position:static;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
 body .app>.app-header .release-controls #app-version{position:static;min-width:0;min-height:0;height:11px;margin:0;padding:0;border:0;background:none;color:#b4b4b4;font-size:8px;font-weight:500;line-height:11px;white-space:nowrap}
