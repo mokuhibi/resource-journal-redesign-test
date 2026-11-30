@@ -16,7 +16,10 @@ function nameText(node,text){
 }
 // 表示専用。保存するスキル名やIDは変えません。
 const mainSkillText=(p,skill=SK.forPokemon(p))=>p?.species==='ミュウ'?'オールマイティー('+SK.name(skill)+')':SK.name(skill);
-function openIndividualEditor(p,origin='roster'){showTab('team');$('profile-select').value=p.id;editProfile();TeamUI.edit(origin);}
+function openIndividualEditor(p,origin='roster'){
+ AppNavigation.enter(rememberScreen());showTab('team');$('profile-select').value=p.id;editProfile();TeamUI.edit(origin);
+ AppNavigation.guard(AppNavigation.protect($('profile-form')));
+}
 const position=n=>n===1?'1 R':String(n);
 // 記録入力だけの枠表記。保存値・履歴・分析の位置表記には使用しない。
 const recordPosition=n=>n===1?'1リーダー':String(n);
@@ -295,7 +298,14 @@ function renderTeam(){const root=$('team-slots');root.replaceChildren();state.te
  TeamUI.renderRoster();TeamUI.renderCombined();}
 
 function normalize(s){return s.normalize('NFKC').trim().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));}
-function selectRegistrationSpecies(name){selected=name;catalogOpen=false;$('pokemon-search').value=C.speciesName(name);$('selected-name').textContent=C.speciesName(name);$('add-pokemon').disabled=false;SkillUI.registration(name);$('pokemon-search-results').hidden=true;TeamUI.registration();RegistrationDesign.selectedSpecies(name);}
+function selectRegistrationSpecies(name,track=true){
+ if(track&&$('register-panel').dataset.registrationStage==='select'){
+  const search=$('pokemon-search').value,restore=rememberScreen();
+  AppNavigation.enter(async()=>{TeamUI.show('register','new',false);$('pokemon-search').value=search;RegistrationDesign.select();await restore();});
+ }
+ selected=name;catalogOpen=false;$('pokemon-search').value=C.speciesName(name);$('selected-name').textContent=C.speciesName(name);$('add-pokemon').disabled=false;SkillUI.registration(name);$('pokemon-search-results').hidden=true;TeamUI.registration();RegistrationDesign.selectedSpecies(name);
+ if(track)AppNavigation.guard(AppNavigation.protect($('register-panel')));
+}
 function renderCatalog(){const q=normalize($('pokemon-search').value),root=$('pokemon-search-results');root.replaceChildren();root.hidden=!!selected||!catalogOpen;TeamUI.registration();if(selected||!catalogOpen)return;const matches=names.filter(n=>speciesEnabled(n)&&(normalize(n).includes(q)||normalize(C.speciesName(n)).includes(q))).sort((a,b)=>(nationalDex[a]??Infinity)-(nationalDex[b]??Infinity)||a.localeCompare(b,'ja'));for(const name of matches){const b=button('No.'+String(nationalDex[name]).padStart(3,'0')+' '+C.speciesName(name),()=>selectRegistrationSpecies(name));b.disabled=name==='ミュウ'&&state.pokemon.some(p=>p.species==='ミュウ');root.append(b);}if(!root.children.length)root.append(el('p','該当するポケモンがありません。'));}
 const natures='がんばりや さみしがり ゆうかん いじっぱり やんちゃ ずぶとい すなお のんき わんぱく のうてんき おくびょう せっかち まじめ ようき むじゃき ひかえめ おっとり れいせい てれや うっかりや おだやか おとなしい なまいき しんちょう きまぐれ'.split(' ');
 const subskills='きのみの数S おてつだいボーナス スキルレベルアップS スキルレベルアップM スキル確率アップS スキル確率アップM おてつだいスピードS おてつだいスピードM 食材確率アップS 食材確率アップM 最大所持数アップS 最大所持数アップM 最大所持数アップL げんき回復ボーナス 睡眠EXPボーナス リサーチEXPボーナス ゆめのかけらボーナス'.split(' ');
@@ -317,7 +327,7 @@ function openHistoryEditor(r,host,done,cancel){
  $('edit-context').checked=!!r.context;const root=$('edit-team');root.replaceChildren();
  for(let i=0;i<5;i++){const l=el('label',i===0?'1R':String(i+1)),s=el('select');s.id='edit-team-'+i;optionList(s,editPool.map((p,n)=>({id:p.id,text:speciesEnabled(p.species)?label(p):'非表示'})),r.context?.team[i]?.id||'','未設定');s.onchange=()=>refreshHistoryEditor();l.append(s);root.append(l);}
  $('edit-multiplier').value=r.context?.event?.multiplier||1;$('edit-boost').value=r.context?.event?.boost||0;
- MewUI.openEditor(r);refreshHistoryEditor(r.slot,r.amount,r.context?.actorId||'');if(host){const form=$('history-edit-form');form.querySelector('.section-head').hidden=true;historyInlineCancel=button('キャンセル',()=>finishHistoryEdit(false));form.append(historyInlineCancel);host.append(form);historyEditDone=done;historyEditCancel=cancel;return ()=>{if(historyEditDone){$('history-editor').append(form);form.querySelector('.section-head').hidden=false;historyInlineCancel.remove();historyInlineCancel=historyEditDone=historyEditCancel=null;}};}else $('history-editor').showModal();
+ MewUI.openEditor(r);refreshHistoryEditor(r.slot,r.amount,r.context?.actorId||'');if(host){const form=$('history-edit-form');form.querySelector('.section-head').hidden=true;historyInlineCancel=button('キャンセル',cancel);form.append(historyInlineCancel);host.append(form);historyEditDone=done;historyEditCancel=cancel;return ()=>{if(historyEditDone){$('history-editor').append(form);form.querySelector('.section-head').hidden=false;historyInlineCancel.remove();historyInlineCancel=historyEditDone=historyEditCancel=null;}};}else $('history-editor').showModal();
 }
 function finishHistoryEdit(saved){if(!historyEditDone)return $('history-editor').close();const action=saved?historyEditDone:historyEditCancel,form=$('history-edit-form');$('history-editor').append(form);form.querySelector('.section-head').hidden=false;historyInlineCancel.remove();historyInlineCancel=historyEditDone=historyEditCancel=null;action();}
 function editTeam(){return Array.from({length:5},(_,i)=>clone(editPool.find(p=>p.id===$('edit-team-'+i).value)||null));}
@@ -367,22 +377,39 @@ $('history-edit-form').onsubmit=async e=>{
  }catch(error){$('edit-error').textContent=error.message;}
 };
 
-// 通常タップは状態を保持。350ms以内の同じタブへの2タップだけ初期表示へ戻す。
-let lastMainTab='',lastMainTap=0;const mainTabScroll=new Map();
-async function mainTabTap(id,now=Date.now()){
- if(activeTab==='history'&&id==='record'){await SleepUI.returnFromRecordHistory();return;}
- id=id==='analysis'?analysisSection:id;
- const twice=activeTab===id&&lastMainTab===id&&now-lastMainTap>=0&&now-lastMainTap<=350;
- lastMainTab=twice?'':id;lastMainTap=now;
- if(twice){if(['record','history'].includes(id)&&await SleepUI.home(id)===false)return;if(id==='team')TeamUI.show('team');if(id==='settings'&&typeof EventsUI!=='undefined')EventsUI.show('settings');for(const details of $(id).querySelectorAll('details'))details.open=false;mainTabScroll.set(id,0);window.scrollTo({top:0});return;}
- if(activeTab!==id){mainTabScroll.set(activeTab,window.scrollY||0);showTab(id);window.scrollTo({top:mainTabScroll.get(id)||0});}
+// A screen records its previous view before switching. The controls for dates and filters stay mounted.
+function rememberScreen(){
+ const tab=activeTab,analysis=analysisSection,y=window.scrollY,team=TeamUI.captureView(),sleep=SleepUI.captureView(),settings=EventsUI.currentView();
+ return ()=>{
+  if(tab==='team')team();
+  if(tab==='settings')EventsUI.show(settings);
+  sleep();
+  showTab(tab);analysisSection=analysis;
+  window.scrollTo({top:y,behavior:'instant'});
+ };
+}
+function openTabScreen(tab){
+ if(activeTab===tab)return;
+ AppNavigation.enter(rememberScreen(),tab==='record'?SleepUI.keepNavigationDraft:null);
+ showTab(tab);
+}
+function mainTabTap(id){
+ return AppNavigation.home(async()=>{
+  if(!await SleepUI.keepNavigationDraft())return false;
+  ProfessorUI.clearRegistration();
+  if(id==='record')return SleepUI.home('record');
+  if(id==='team')TeamUI.show('team','',false);
+  if(id==='settings')EventsUI.show('settings');
+  showTab(id==='analysis'?'summary':id);
+  return true;
+ });
 }
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>mainTabTap(b.dataset.tab);
-for(const b of $('analysis-switch').children)b.onclick=()=>showTab(b.dataset.analysisView);
+for(const b of $('analysis-switch').children)b.onclick=()=>openTabScreen(b.dataset.analysisView);
 $('record-history-button').onclick=()=>SleepUI.openRecordHistory();
 $('datetime').oninput=()=>{$('auto-now').checked=false;FieldHistoryUI.syncBar();renderRecord();};$('auto-now').onchange=()=>{if($('auto-now').checked)$('datetime').value=C.localInput();FieldHistoryUI.syncBar();renderRecord();};
 $('pokemon-search').onfocus=()=>{catalogOpen=true;renderCatalog();};$('pokemon-search').oninput=()=>{selected='';catalogOpen=true;SkillUI.registration('');$('add-pokemon').disabled=true;$('selected-name').textContent='一覧から選んでください。';renderCatalog();};
-$('add-pokemon').onclick=async ()=>{if(!names.includes(selected)||!speciesEnabled(selected))return;const targetId=typeof ProfessorUI!=='undefined'?ProfessorUI.registrationTarget():null,original=targetId?state.pokemon.find(p=>p.id===targetId):null;if(targetId&&!original){notice('採用した個体が見つかりません。',true);return;}if(selected==='ミュウ'&&state.pokemon.some(p=>p.species==='ミュウ'&&p.id!==original?.id)){notice('ミュウは登録済みです。');return;}let profile,importedIndividual;try{profile=$('register-details').hidden?null:ProfileForm.read('register-',selected,true);importedIndividual=ProfileForm.supplemental('register-');}catch(e){notice(e.message,true);return;}const p={...(original||{}),id:original?.id||uid(),species:selected,nickname:$('nickname').value.trim(),profile,provisional:profile===null,importedIndividual,...SK.fields($('register-main-skill').value),registrationOrder:original?.registrationOrder??Math.max(-1,...state.pokemon.map(p=>p.registrationOrder))+1};if(await commit({...state,pokemon:original?state.pokemon.map(x=>x.id===original.id?p:x):[...state.pokemon,p]},label(p)+'を登録しました。')){if(original)ProfessorUI.finishRegistration();else{$('nickname').value='';selected='';$('pokemon-search').value='';ProfileForm.reset('');TeamUI.registration();RegistrationDesign.select();}}};
+$('add-pokemon').onclick=async ()=>{if(!names.includes(selected)||!speciesEnabled(selected))return;const targetId=typeof ProfessorUI!=='undefined'?ProfessorUI.registrationTarget():null,original=targetId?state.pokemon.find(p=>p.id===targetId):null;if(targetId&&!original){notice('採用した個体が見つかりません。',true);return;}if(selected==='ミュウ'&&state.pokemon.some(p=>p.species==='ミュウ'&&p.id!==original?.id)){notice('ミュウは登録済みです。');return;}let profile,importedIndividual;try{profile=$('register-details').hidden?null:ProfileForm.read('register-',selected,true);importedIndividual=ProfileForm.supplemental('register-');}catch(e){notice(e.message,true);return;}const p={...(original||{}),id:original?.id||uid(),species:selected,nickname:$('nickname').value.trim(),profile,provisional:profile===null,importedIndividual,...SK.fields($('register-main-skill').value),registrationOrder:original?.registrationOrder??Math.max(-1,...state.pokemon.map(p=>p.registrationOrder))+1};if(await commit({...state,pokemon:original?state.pokemon.map(x=>x.id===original.id?p:x):[...state.pokemon,p]},label(p)+'を登録しました。')){if(original)ProfessorUI.finishRegistration();else if(AppNavigation.hasBack())AppNavigation.back(true);else{$('nickname').value='';selected='';$('pokemon-search').value='';ProfileForm.reset('');TeamUI.registration();RegistrationDesign.select();}}};
 for(const id of ['period','summary-date','analysis-amount','analysis-actor'])$(id).onchange=renderSummary;
 function historyRange(){return C.range($('history-period').value,$('history-date').value||C.gameDay(new Date()));}
 for(const id of ['history-period','history-date'])$(id).onchange=()=>{renderHistory();DateUI.update();};

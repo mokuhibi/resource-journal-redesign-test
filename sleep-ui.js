@@ -1,6 +1,6 @@
 'use strict';
 const SleepUI=(()=>{
- let date='',draft=null,number=1,loaded=false,mode='candy',query='',showOtherTypes=false,historyKind='all',historyDay='',researchSource=null,inputMode='candy',recordView=false,socialView=false,professorRecordView=false,historyView=false,socialHistoryView=false,fieldView=false,professorHistoryView=false,navigationReady=false,pickupOnly=false,calendarMonth='',calendarOpen=true,searchViewportCleanup=null,recordHistoryReturn='main';
+ let date='',draft=null,number=1,loaded=false,mode='candy',query='',showOtherTypes=false,historyKind='all',historyDay='',researchSource=null,inputMode='candy',recordView=false,socialView=false,professorRecordView=false,historyView=false,socialHistoryView=false,fieldView=false,professorHistoryView=false,navigationReady=false,pickupOnly=false,calendarMonth='',calendarOpen=true,searchViewportCleanup=null;
  const fields=(typeof FieldHistory!=='undefined'?FieldHistory:require('./field-history.js')).fields;
  const editing=new Set(),sessions=()=>state.sleepSessions||[],draftKey=()=>date+':'+number,editKey=()=>draftKey()+':'+mode;
  function savedComponent(){const r=rowFor(),s=r?.kind==='session'?r.record:r?.sleepSession;return mode==='candy'?Boolean(s&&s.candyRecorded!==false):Boolean(r&&(r.kind==='legacy'||r.record.shardsRecorded!==false));}
@@ -78,7 +78,7 @@ const SleepUI=(()=>{
    const host=$(hostId),content=el('div');content.id=hostId+'-main-view';
    for(const child of [...host.children])if(!child.classList.contains('editorial-page-title'))content.append(child);
    const items=hostId==='record'?[['main','記録'],['sleep','睡眠リサーチ'],...(typeof SocialUI!=='undefined'?[['social','ソーシャルリサーチ']]:[]),['professor','博士に送る']]:[['main','記録'],['sleep','睡眠リサーチ'],['social','ソーシャルリサーチ'],['professor','博士に送る'],['field','マップ']];
-   const choices=tabs(items,'main',key=>{if(key==='professor'){selectProfessor(hostId);return;}if(key==='social'){if(hostId==='record')selectSocial();else selectSocialHistory();return;}if(hostId==='history'&&key==='field')selectFieldHistory();else selectView(hostId,key==='sleep');},title+'の表示');choices.id=hostId+'-view-switch';if(typeof TabIcons!=='undefined')items.forEach(([key],i)=>{if(hostId==='record')TabIcons.recordTab(choices.children[i],key);else TabIcons.add(choices.children[i],key==='main'?'history':key==='field'?'map':key==='professor'?'arrow-right-left':key==='social'?'mail':'moon');if(key==='sleep'||key==='social'||key==='professor'){const label=choices.children[i].querySelector('.tab-label'),parts=hostId==='record'?{sleep:['睡眠'],social:['フレンド'],professor:['博士']}[key]:{sleep:['睡眠','リサーチ'],social:['ソーシャル','リサーチ'],professor:['博士','に送る']}[key];label.replaceChildren(...parts.map(part=>el('span',part)));if(key==='social')choices.children[i].dataset.socialTab='true';}});host.append(choices,content);
+   const choices=tabs(items,'main',key=>openSubview(hostId,key),title+'の表示');choices.id=hostId+'-view-switch';if(typeof TabIcons!=='undefined')items.forEach(([key],i)=>{if(hostId==='record')TabIcons.recordTab(choices.children[i],key);else TabIcons.add(choices.children[i],key==='main'?'history':key==='field'?'map':key==='professor'?'arrow-right-left':key==='social'?'mail':'moon');if(key==='sleep'||key==='social'||key==='professor'){const label=choices.children[i].querySelector('.tab-label'),parts=hostId==='record'?{sleep:['睡眠'],social:['フレンド'],professor:['博士']}[key]:{sleep:['睡眠','リサーチ'],social:['ソーシャル','リサーチ'],professor:['博士','に送る']}[key];label.replaceChildren(...parts.map(part=>el('span',part)));if(key==='social')choices.children[i].dataset.socialTab='true';}});host.append(choices,content);
    if(hostId==='history'){const filters=content.querySelector('.filters');if(filters)choices.after(filters);for(const key of ['social','field']){const pane=el('div');pane.id='history-'+key+'-view';pane.hidden=true;host.append(pane);}}
    const professorPane=el('div');professorPane.id=hostId+'-professor-view';professorPane.hidden=true;host.append(professorPane);
   }
@@ -119,11 +119,37 @@ const SleepUI=(()=>{
  function selectResearch(day,round){if(!SleepResearch.validDate(day)||![1,2].includes(round))return;date=day;number=round;draft=loadDraft();loaded=true;researchSource=null;if(!rowFor())applyBonus();}
  function selectFieldHistory(){historyView=socialHistoryView=false;fieldView=true;professorHistoryView=false;showTab('history');}
  function selectSocialHistory(){historyView=fieldView=professorHistoryView=false;socialHistoryView=true;showTab('history');}
- function openRecordHistory(){recordHistoryReturn=professorRecordView?'professor':socialView?'social':recordView?'sleep':'main';if(professorRecordView)return selectProfessor('history');if(socialView)return selectSocialHistory();selectView('history',recordView);}
- function returnFromRecordHistory(){if(recordHistoryReturn==='professor')return selectProfessor('record');if(recordHistoryReturn==='social')return selectSocial();selectView('record',recordHistoryReturn==='sleep');}
+ function keepNavigationDraft(){return activeTab==='record'&&recordView?keep():true;}
+ function captureView(){
+  const flags=[recordView,socialView,professorRecordView,historyView,socialHistoryView,fieldView,professorHistoryView];
+  const day=date,round=number,input=inputMode,filters=[historyKind,historyDay,calendarMonth,calendarOpen];
+  return ()=>{
+   [recordView,socialView,professorRecordView,historyView,socialHistoryView,fieldView,professorHistoryView]=flags;
+   [historyKind,historyDay,calendarMonth,calendarOpen]=filters;
+   inputMode=input;
+   mode=activeTab==='history'&&historyView?'history':input;
+   if(day&&(date!==day||number!==round))selectResearch(day,round);
+  };
+ }
+ async function openSubview(host,key){
+  if(document.querySelector('#'+host+'-view-switch [data-view="'+key+'"]')?.getAttribute('aria-selected')==='true')return;
+  if(!await keepNavigationDraft())return;
+  AppNavigation.enter(rememberScreen(),host==='record'?keepNavigationDraft:null);
+  if(key==='professor')return selectProfessor(host);
+  if(key==='social')return host==='record'?selectSocial():selectSocialHistory();
+  if(key==='field')return selectFieldHistory();
+  selectView(host,key==='sleep');
+ }
+ async function openRecordHistory(){
+  if(!await keepNavigationDraft())return;
+  AppNavigation.enter(rememberScreen());
+  if(professorRecordView)return selectProfessor('history');
+  if(socialView)return selectSocialHistory();
+  selectView('history',recordView);
+ }
  function selectView(host,sleep){if(host==='record'){if(recordView&&!sleep&&date&&(readOnly()||draft?.entries.length))SleepShards.selectResearch(date,number);if(!recordView&&sleep){const selected=SleepShards.selection();if(selected)selectResearch(selected.date,selected.number);}recordView=sleep;socialView=professorRecordView=false;}else{if(sleep&&!historyView){historyKind='week';historyDay=C.gameDay(new Date());calendarMonth=historyDay.slice(0,7);}historyView=sleep;socialHistoryView=fieldView=professorHistoryView=false;}showTab(host);}
  async function openResearch(day,round,nextMode){
-  if(mode!=='history'&&!await keep())return false;date=day;number=round;mode=inputMode=nextMode;draft=loadDraft();loaded=true;researchSource=null;recordView=true;socialView=professorRecordView=false;showTab('record');
+  if(mode!=='history'&&!await keep())return false;AppNavigation.enter(rememberScreen(),keepNavigationDraft);date=day;number=round;mode=inputMode=nextMode;draft=loadDraft();loaded=true;researchSource=null;recordView=true;socialView=professorRecordView=false;showTab('record');
  }
  async function edit(id){const item=sessions().find(s=>s.id===id);if(item&&await openResearch(item.date,item.number,'candy')!==false)beginEdit();}
  function syncResearch(){
@@ -260,5 +286,5 @@ const SleepUI=(()=>{
  function matchingOCR(rows){const hashes=new Set(rows.map(r=>r.imageHash).filter(Boolean));return draft.entries.filter(e=>hashes.has(e.ocrSource?.imageHash)).length;}
  async function appendOCR(rows,expected,replaceMatching=false,preserveSelected=false,sourceRows=rows){if(date!==expected.date||number!==expected.number)throw Error('日付・回数が変更されました。選び直してください。');const hashes=new Set(sourceRows.map(r=>r.imageHash).filter(Boolean)),retained=replaceMatching?draft.entries.filter(e=>!hashes.has(e.ocrSource?.imageHash)):draft.entries,result=SleepOCR.draftEntries(rows,{...draft,entries:retained},candyMap,uid,preserveSelected),previous=draft;draft={...draft,entries:[...retained,...result.entries]};if(number===2)recalculateEntries();if(!await keep()){draft=previous;throw Error('入力途中の保存ができません。読み取りを再実行してください。');}render();return {...result,total:draft.entries.length};}
  function invalidateOCR(){draft=null;loaded=false;researchSource=null;}
- return {selectSocial,openRecordHistory,returnFromRecordHistory,appendOCR,matchingOCR,entryRow,invalidateOCR,selectFieldHistory,selectResearch,render,edit,appendHistory,reset,initNavigation,syncNavigation,navigate,selectView,home,pickupsChanged,saveStatus};
+ return {selectSocial,openRecordHistory,captureView,keepNavigationDraft,appendOCR,matchingOCR,entryRow,invalidateOCR,selectFieldHistory,selectResearch,render,edit,appendHistory,reset,initNavigation,syncNavigation,navigate,selectView,home,pickupsChanged,saveStatus};
 })();

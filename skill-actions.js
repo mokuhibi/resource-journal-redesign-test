@@ -131,7 +131,7 @@ const SkillActions=(()=>{
  }
  function setupGuide(root){
   const empty=state.pokemon.length===0;if(!empty&&currentTeam().some(Boolean))return false;
-  const guide=el('div',undefined,'record-setup-guide');guide.append(el('p',empty?'ポケモンが登録されていません。':'ポケモンが編成されていません。'),button(empty?'新規登録へ':'チーム編成へ',()=>{showTab('team');TeamUI.show(empty?'register':'team');}));root.append(guide);return true;
+  const guide=el('div',undefined,'record-setup-guide');guide.append(el('p',empty?'ポケモンが登録されていません。':'ポケモンが編成されていません。'),button(empty?'新規登録へ':'チーム編成へ',()=>{AppNavigation.enter(rememberScreen());TeamUI.show(empty?'register':'team','',false);showTab('team');}));root.append(guide);return true;
  }
  function mount(){
   const host=$('record-main-view');if(!host)return;

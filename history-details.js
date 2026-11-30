@@ -41,18 +41,37 @@ const HistoryDetails=(()=>{
   return root;
  }
  function finish(){
-  if(!trigger)return;panel.close();if(trigger.classList.contains('history-detail-button')){trigger.textContent='詳細 ▼';trigger.setAttribute('aria-expanded','false');}
+  if(!trigger)return;AppNavigation.mount();panel.close();if(trigger.classList.contains('history-detail-button')){trigger.textContent='詳細 ▼';trigger.setAttribute('aria-expanded','false');}
   Object.assign(document.body.style,bodyStyle);window.scrollTo({top:scrollY});if(trigger.isConnected)trigger.focus({preventScroll:true});trigger=null;activeInfo=activeEdit=null;editing=closing=false;panel.classList.remove('closing');
  }
- function close(){if(!trigger||closing)return;if(editing&&editorCleanup)editorCleanup();editing=false;editorCleanup=null;closing=true;panel.classList.add('closing');if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else setTimeout(finish,160);}
- function showContent(){const head=el('div',undefined,'history-detail-heading'),title=el('h2','記録の詳細');title.id='history-details-title';const exit=button('閉じる',close);head.append(title,exit);if(activeEdit){const edit=button('編集',showEdit);TabIcons.add(edit,'pencil');edit.setAttribute('aria-label','この記録を編集');head.append(edit);}panel.replaceChildren(head,content(activeInfo));editing=false;editorCleanup=null;}
- function showEdit(){if(!activeEdit)return;const head=el('div',undefined,'history-detail-heading'),title=el('h2','履歴の訂正');title.id='history-details-title';head.append(title,button('閉じる',close));const host=el('div',undefined,'history-inline-editor');panel.replaceChildren(head,host);editing=true;editorCleanup=activeEdit(host,finishEdit,showContent)||null;DateUI.update();}
- function finishEdit(){const id=activeInfo.r.id,latest=state.records.find(r=>r.id===id)||state.shardRecords.find(r=>r.id===id);if(latest){activeInfo={...activeInfo,r:latest};if(!activeInfo.shards&&latest.activationVersion!==1){activeInfo.primary=latest.candy||'アメ';activeInfo.target=latest.amount===0?'スキルのみ':C.isNapRecord(latest)?C.speciesName(latest.species):historyPlace(latest.slot)+'　'+label(historicalPokemon(latest));activeInfo.method=methods[latest.method]||activeInfo.method;}}showContent();}
+ function close(){
+  if(!trigger||closing)return;
+  if(editing&&editorCleanup)editorCleanup();
+  editing=false;editorCleanup=null;closing=true;panel.classList.add('closing');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return finish();
+  return new Promise(resolve=>setTimeout(()=>{finish();resolve();},160));
+ }
+ function showContent(){const head=el('div',undefined,'history-detail-heading'),title=el('h2','記録の詳細');title.id='history-details-title';const exit=button('閉じる',()=>AppNavigation.back());head.append(title,exit);if(activeEdit){const edit=button('編集',()=>showEdit());TabIcons.add(edit,'pencil');edit.setAttribute('aria-label','この記録を編集');head.append(edit);}panel.replaceChildren(head,content(activeInfo));editing=false;editorCleanup=null;}
+ function showEdit(fromDetail=true){
+  if(!activeEdit)return;
+  if(fromDetail){
+   const scroll=panel.querySelector('.history-detail-content').scrollTop;
+   AppNavigation.enter(()=>{
+    if(editorCleanup)editorCleanup();
+    showContent();panel.querySelector('.history-detail-content').scrollTop=scroll;AppNavigation.mount(panel);
+   });
+  }
+  const head=el('div',undefined,'history-detail-heading'),title=el('h2','履歴の訂正');title.id='history-details-title';head.append(title,button('閉じる',()=>AppNavigation.back()));
+  const host=el('div',undefined,'history-inline-editor');panel.replaceChildren(head,host);editing=true;
+  editorCleanup=activeEdit(host,()=>finishEdit(fromDetail),()=>AppNavigation.back())||null;
+  DateUI.update();AppNavigation.mount(panel);AppNavigation.guard(AppNavigation.protect(host));
+ }
+ function finishEdit(fromDetail){const id=activeInfo.r.id,latest=state.records.find(r=>r.id===id)||state.shardRecords.find(r=>r.id===id);if(latest){activeInfo={...activeInfo,r:latest};if(!activeInfo.shards&&latest.activationVersion!==1){activeInfo.primary=latest.candy||'アメ';activeInfo.target=latest.amount===0?'スキルのみ':C.isNapRecord(latest)?C.speciesName(latest.species):historyPlace(latest.slot)+'　'+label(historicalPokemon(latest));activeInfo.method=methods[latest.method]||activeInfo.method;}}if(fromDetail){editorCleanup=null;return AppNavigation.back(true);}AppNavigation.guard(null);showContent();AppNavigation.mount(panel);}
  function open(info,b,editAction,editNow=false){
-  if(!panel){panel=el('dialog');panel.id='history-details-panel';panel.setAttribute('aria-labelledby','history-details-title');document.body.append(panel);panel.addEventListener('cancel',e=>{e.preventDefault();close();});}
+  if(!panel){panel=el('dialog');panel.id='history-details-panel';panel.setAttribute('aria-labelledby','history-details-title');document.body.append(panel);panel.addEventListener('cancel',e=>{e.preventDefault();AppNavigation.back();});}
   activeInfo=info;activeEdit=editAction;showContent();
   panel.dataset.category=info.shards?'shards':'candy';
-  trigger=b;if(b.classList.contains('history-detail-button')){b.textContent='詳細 ▲';b.setAttribute('aria-expanded','true');}scrollY=window.scrollY;bodyStyle={position:document.body.style.position,top:document.body.style.top,width:document.body.style.width,overflow:document.body.style.overflow};Object.assign(document.body.style,{position:'fixed',top:-scrollY+'px',width:'100%',overflow:'hidden'});panel.showModal();if(editNow)showEdit();else panel.querySelector('.history-detail-heading button').focus();
+  trigger=b;if(b.classList.contains('history-detail-button')){b.textContent='詳細 ▲';b.setAttribute('aria-expanded','true');}scrollY=window.scrollY;bodyStyle={position:document.body.style.position,top:document.body.style.top,width:document.body.style.width,overflow:document.body.style.overflow};Object.assign(document.body.style,{position:'fixed',top:-scrollY+'px',width:'100%',overflow:'hidden'});panel.showModal();AppNavigation.enter(close);AppNavigation.mount(panel);if(editNow)showEdit(false);else panel.querySelector('.history-detail-heading button').focus();
  }
  function detailButton(info,editAction){const b=button('詳細 ▼',()=>open(info,b,editAction),'history-detail-button');b.openEdit=trigger=>open(info,trigger||b,editAction,true);b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','history-details-panel');return b;}
  return {button:detailButton};

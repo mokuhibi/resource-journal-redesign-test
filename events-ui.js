@@ -27,8 +27,8 @@ const EventsUI=(()=>{
  }
  function init(){
   const root=$('settings'),content=el('div'),events=el('div'),tabs=el('div',undefined,'app-subtabs settings-switch');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','設定の表示');content.id='settings-settings-panel';events.id='events-settings-panel';content.setAttribute('role','tabpanel');content.setAttribute('aria-labelledby','settings-view-settings');events.setAttribute('role','tabpanel');events.setAttribute('aria-labelledby','settings-view-events');for(const n of [...root.children])if(!n.classList.contains('editorial-page-title'))content.append(n);
-  for(const [key,title,icon] of [['settings','設定','settings'],['events','イベント','calendar-days']]){const b=button(title,()=>show(key));b.id='settings-view-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls',key+'-settings-panel');TabIcons.add(b,icon);tabs.append(b);}const buttons=[...tabs.children];tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let i=buttons.indexOf(document.activeElement);i=e.key==='Home'?0:e.key==='End'?1:(i+1)%2;buttons[i].click();buttons[i].focus();};root.append(tabs,content,events);show(view);
+  for(const [key,title,icon] of [['settings','設定','settings'],['events','イベント','calendar-days']]){const b=button(title,()=>{if(key!==view){AppNavigation.enter(rememberScreen());show(key);}});b.id='settings-view-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls',key+'-settings-panel');TabIcons.add(b,icon);tabs.append(b);}const buttons=[...tabs.children];tabs.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();let i=buttons.indexOf(document.activeElement);i=e.key==='Home'?0:e.key==='End'?1:(i+1)%2;buttons[i].click();buttons[i].focus();};root.append(tabs,content,events);show(view);
  }
- return {init,show,render,weeks};
+ return {init,show,render,weeks,currentView:()=>view};
 })();
 EventsUI.init();

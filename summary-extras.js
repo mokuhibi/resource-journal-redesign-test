@@ -82,7 +82,7 @@ const SummaryExtras=(()=>{
   for(const [tab,name,count,icon] of [['summary','アメ',candy,'candy'],['skill-analysis','メインスキル',skills,'!'],['shards','ゆめのかけら',shards,'stone']]){
    const row=el('div',undefined,'record-overview-metric');
    row.dataset.metric=tab;
-   const control=button('',()=>showTab(tab),'record-overview-circle');
+   const control=button('',()=>openTabScreen(tab),'record-overview-circle');
    control.setAttribute('aria-label',name+'の分析を開く');
    if(icon==='!')control.append(el('span','!','record-overview-exclamation'));
    else{

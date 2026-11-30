@@ -648,6 +648,17 @@ body .tabs button[aria-current=page] .tab-label{background:var(--tab-color);colo
 body .tabs button[aria-current=page]::before{content:none}
 body .tabs button:not(:last-child) .tab-label::after{content:'';position:absolute;right:0;top:33px;width:1px;height:25px;background:#d3d8d5}
 #bottom-actions{position:relative;box-sizing:border-box;min-height:var(--app-actions-height);border-bottom:2px solid #00c77a;border-radius:8px 8px 0 0;background:var(--main-tab-color)}
+#bottom-actions #app-back-button,#history-details-panel #app-back-button{
+ position:absolute;left:20px;top:50%;transform:translateY(-50%);isolation:isolate;
+ width:46px;height:24px;min-width:46px;min-height:24px;margin:0;padding:0 2px 0 7px;border:0;
+ border-radius:0;background:transparent;color:#111;box-shadow:none;font-size:11px;font-weight:700;line-height:1;
+ filter:drop-shadow(0 2px 0 #0007)
+}
+#app-back-button::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:2px;background:#fff;clip-path:polygon(12% 0,100% 0,100% 100%,12% 100%,0 50%)}
+#history-details-panel #app-back-button{
+ position:fixed;left:max(20px,calc((100% - var(--mh-content-width))/2 + 20px));top:auto;
+ bottom:calc(var(--app-dock-height) - var(--app-actions-height)/2 + 1px);transform:translateY(50%)
+}
 #bottom-actions #record-history-button{position:absolute;right:18px;top:6px;display:flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;min-height:38px;margin:0;padding:5px;border:1px solid #aaa;border-radius:50%;background:#fff;color:#242424;box-shadow:0 2px 3px #0005}
 #bottom-actions #record-history-button svg{width:25px;height:25px}
 #analysis-switch{display:flex;gap:8px;margin:0 0 16px}

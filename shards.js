@@ -3,7 +3,7 @@
 const ShardUI=(()=>{
  const methodNames={skill:'スキル',lucky:'きょううん',research:'睡眠リサーチ',cluster:'ゆめのかたまり',other:'その他'};
  const methodName=r=>r.method==='other'?'その他・'+DreamClusters.otherKinds[DreamClusters.otherKind(r)]:methodNames[r.method];
- const rankHint=root=>{root.append(document.createTextNode(' '),button('設定する',()=>showTab('settings')));};
+ const rankHint=root=>{root.append(document.createTextNode(' '),button('設定する',()=>openTabScreen('settings')));};
  const sharedRank=()=>DreamClusters.validRank(state.settings.researchRank)?state.settings.researchRank:null;
  function updateCluster(){
   const rank=sharedRank();$('cluster-rank').textContent=rank?'リサーチランク '+rank:'設定でリサーチランクを設定してください。';

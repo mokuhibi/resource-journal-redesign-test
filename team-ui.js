@@ -47,9 +47,20 @@ const TeamUI=(()=>{
   for(const b of document.querySelectorAll('[data-team-view]')){b.setAttribute('aria-selected',String(b.dataset.teamView===view));b.tabIndex=b.dataset.teamView===view?0:-1;}
   syncEntry();
  }
- function show(name,entry=''){view=name;editing=false;if(name==='register'){registerEntry=entry;selected='';catalogOpen=false;$('pokemon-search').value='';$('nickname').value='';$('add-pokemon').disabled=true;ProfileForm.reset('');RegistrationDesign.select();}sync();window.scrollTo({top:0});}
+ function show(name,entry='',track=true){
+  if(track&&activeTab==='team'&&name!==view)AppNavigation.enter(rememberScreen());
+  if(!track||name!==view||editing){selectedSlot=null;renderCombinedSelection();}
+  view=name;editing=false;if(name==='register'){registerEntry=entry;selected='';catalogOpen=false;$('pokemon-search').value='';$('nickname').value='';$('add-pokemon').disabled=true;ProfileForm.reset('');RegistrationDesign.select();}sync();window.scrollTo({top:0});}
  function edit(origin='roster'){editOrigin=['team','roster','detail'].includes(origin)?origin:'roster';view=editOrigin;editing=true;sync();RegistrationDesign.edit();window.scrollTo({top:0});$('profile-back').focus({preventScroll:true});}
- function finishEdit(){if(editOrigin==='detail'&&IndividualDetail.refresh()){show('detail');return;}show(editOrigin==='detail'?'team':editOrigin);}
+ function captureView(){
+  const screen=view,entry=registerEntry,detail=view==='detail'?IndividualDetail.captureView():null;
+  return ()=>{
+   view=screen;registerEntry=entry;editing=false;selectedSlot=null;
+   if(detail&&!detail())view='team';
+   sync();renderCombinedSelection();
+  };
+ }
+ function finishEdit(){if(editing&&AppNavigation.hasBack())return AppNavigation.back(true);if(editOrigin==='detail'&&IndividualDetail.refresh()){show('detail');return;}show(editOrigin==='detail'?'team':editOrigin);}
  function registration(){$('registration-fields').hidden=false;ProfileForm.refresh(selected);}
  function renderRoster(root=$('registered-pokemon-list'),displayView=rosterView,search=$('roster-search').value){
   const q=normalize(search);root.replaceChildren();root.style.setProperty('--roster-columns',columns);root.dataset.columns=String(columns);
@@ -178,9 +189,9 @@ const TeamUI=(()=>{
   const panel=$('register-panel'),choices=el('div',undefined,'roster-views register-entry-choices'),form=el('div',undefined,'register-entry-form'),importPane=el('div',undefined,'register-entry-import');
   for(const child of [...panel.children])if(child.tagName!=='H2'){(child.classList.contains('individual-import-entry')?importPane:form).append(child);}
   panel.append(choices,form,importPane);
-  for(const [key,title] of [['new','新規登録'],['import','データ取り込み']]){const choice=button(title,()=>{registerEntry=key;syncEntry();});choice.dataset.registerEntry=key;choices.append(choice);}
+  for(const [key,title] of [['new','新規登録'],['import','データ取り込み']]){const choice=button(title,()=>{if(registerEntry!==key){AppNavigation.enter(rememberScreen());registerEntry=key;syncEntry();}});choice.dataset.registerEntry=key;choices.append(choice);}
   $('roster-other-toggle').remove();const views=el('div',undefined,'roster-views');for(const [key,title] of [['skills','記録スキル'],['registered','登録済み'],['provisional','仮登録'],['all','すべて']]){const b=button(title,()=>{rosterView=key;renderRoster();});b.dataset.rosterView=key;views.append(b);}$('registered-pokemon-list').before(views);$('roster-search').addEventListener('change',renderRoster);
-  const toolbar=el('div',undefined,'profile-editor-actions'),cancel=$('profile-back'),save=$('profile-form').querySelector('button[type=submit]');cancel.textContent='キャンセル';save.textContent='保存';save.classList.add('primary');toolbar.append(cancel,$('profile-remove'),save);$('profile-form').prepend(toolbar);cancel.onclick=finishEdit;
+  const toolbar=el('div',undefined,'profile-editor-actions'),cancel=$('profile-back'),save=$('profile-form').querySelector('button[type=submit]');cancel.textContent='キャンセル';save.textContent='保存';save.classList.add('primary');toolbar.append(cancel,$('profile-remove'),save);$('profile-form').prepend(toolbar);cancel.onclick=()=>AppNavigation.back();
   $('profile-remove').onclick=async()=>{
    const p=state.pokemon.find(p=>p.id===$('profile-select').value);if(!p)return;
    if(confirm(label(p)+'を登録解除しますか？')&&await commit({...state,pokemon:state.pokemon.filter(x=>x.id!==p.id),team:state.team.map(id=>id===p.id?null:id),...(state.savedTeams?{savedTeams:state.savedTeams.map(t=>t?{...t,team:t.team?.map(id=>id===p.id?null:id)||null}:null)}:{})},'登録解除しました。'))finishEdit();
@@ -188,5 +199,5 @@ const TeamUI=(()=>{
   sync();registration();
  }
  function syncEntry(){const panel=$('register-panel');if(!panel)return;for(const choice of panel.querySelectorAll('[data-register-entry]'))choice.setAttribute('aria-pressed',String(choice.dataset.registerEntry===registerEntry));const form=panel.querySelector('.register-entry-form'),importPane=panel.querySelector('.register-entry-import'),actions=panel.querySelector('.individual-editor-head .profile-editor-actions');if(form)form.hidden=registerEntry!=='new';if(importPane)importPane.hidden=registerEntry!=='import';if(actions)actions.hidden=registerEntry!=='new';}
- return {init,show,edit,finishEdit,sync,registration,renderRoster,renderCombined,name,cardInfo,typeBorder,sorted,reorder,renderSavedTeams,saveCurrent,useTeam,saveTeam,currentView:()=>view};
+ return {init,show,edit,captureView,finishEdit,sync,registration,renderRoster,renderCombined,name,cardInfo,typeBorder,sorted,reorder,renderSavedTeams,saveCurrent,useTeam,saveTeam,currentView:()=>view};
 })();

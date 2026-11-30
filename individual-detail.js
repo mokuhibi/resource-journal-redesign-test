@@ -73,7 +73,11 @@ const IndividualDetail=(()=>{
   }panel.append(nav);
   const grid=group('detail-columns'),left=group('detail-column'),right=group('detail-column');grid.append(left,right);panel.append(grid);
   if(tab==='individual')values(p,m,left,right);else growth(p,m,left,right);
-  const actions=group('detail-actions');actions.append(button('もどる',()=>TeamUI.show('team')),button('編集',()=>openIndividualEditor(p,'detail')));panel.append(actions);return true;
+  const actions=group('detail-actions');actions.append(button('編集',()=>openIndividualEditor(p,'detail')));panel.append(actions);return true;
  }
- return {init,open,refresh};
+ function captureView(){
+  const pokemon=id,section=tab,level=target;
+  return ()=>{id=pokemon;tab=section;target=level;return refresh();};
+ }
+ return {init,open,refresh,captureView};
 })();
