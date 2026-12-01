@@ -140,13 +140,11 @@ const SkillActions=(()=>{
   root.classList.add('shards');
   root.append(el('summary','その他','record-subheading'));
   OtherRecord.mount(root);
-  // Keep the legacy gift and cluster-use forms available through their existing display settings.
-  const gift=$('shard-other-form'),giftBox=gift.parentElement,cluster=$('cluster-panel');
+  const giftBox=$('shard-other-form').parentElement;
   giftBox.querySelector('summary').textContent='プレゼント';
   for(const option of $('shard-other-kind').options)option.disabled=option.value!=='gift';
   $('shard-other-kind').value='gift';
-  cluster.querySelector('summary').textContent='ゆめのかたまり';
-  root.append(giftBox,cluster);
+  root.append(giftBox);
  }
  function show(){
   if(!$('record-main-view'))return;
@@ -157,7 +155,6 @@ const SkillActions=(()=>{
   let empty=$('record-empty');if(!empty){empty=el('p','表示する記録項目がありません。設定タブから変更できます。','muted');empty.id='record-empty';$('record-main-view').append(empty);}
   empty.hidden=!$('action-skills').hidden||!$('action-other').hidden;
   $('shard-other-form').parentElement.hidden=state.settings.displayActions?.gift!==true;
-  $('cluster-panel').hidden=state.settings.displayActions?.cluster!==true;
   OtherRecord.render();
   for(const id of ['record-candy-heading','record-shard-heading','shard-records','research-panel'])if($(id))$(id).hidden=true;
   for(const method of ['mew','delibird','other'])if($(method+'-section'))$(method+'-section').hidden=true;
@@ -245,12 +242,8 @@ const SkillActions=(()=>{
   const candy=button('',()=>record('help',slot,2),'pokemon-figma-candy');candy.type='button';candy.setAttribute('aria-label',recordPosition(slot)+' '+C.speciesName(p.species)+'のアメ拾いを記録');candy.disabled=!recordVisible('help')||!Object.hasOwn(candyMap,p.species);candy.append(ItemIcons.typed('pokemon-candy',PokemonTypes.type(p.species)));
   head.append(words,badge,candy);return head;
  }
- function activationCount(date){
-  const period=C.range('day',C.gameDay(date));
-  return state.records.filter(r=>['mew','delibird','skill'].includes(r.method)&&C.inRange(r,period)).length+(state.shardRecords||[]).filter(r=>['skill','lucky'].includes(r.method)&&C.inRange(r,period)).length;
- }
  function render(){
-  mount();const root=$('action-skills');if(!root)return;const shardRows=[...$('shard-skill-inputs').querySelectorAll('.shard-skill-row'),...root.querySelectorAll('.pokemon-figma-shard')].filter(n=>!n.classList.contains('copy-skill-card'));const skillsAllowed=C.actionAllowed(state.settings,'skills','displayActions'),date=recordDate(),heading=el('h2',undefined,'record-subheading');heading.append(el('span','ポケモン','pokemon-section-name'),el('span','メインスキル','pokemon-section-skill'),el('strong',activationCount(Number.isFinite(date.getTime())?date:new Date())+'回','pokemon-section-count'));root.replaceChildren(heading);if((!skillsAllowed&&!recordVisible('help'))||setupGuide(root)){show();return;}if(skillsAllowed&&typeof EventEffects!=='undefined')EventEffects.renderField(root,EventEffects.recordDay());
+  mount();const root=$('action-skills');if(!root)return;const shardRows=[...$('shard-skill-inputs').querySelectorAll('.shard-skill-row'),...root.querySelectorAll('.pokemon-figma-shard')].filter(n=>!n.classList.contains('copy-skill-card'));const skillsAllowed=C.actionAllowed(state.settings,'skills','displayActions'),heading=el('h2',undefined,'record-subheading');heading.append(el('span','ポケモン','pokemon-section-name'));root.replaceChildren(heading);if((!skillsAllowed&&!recordVisible('help'))||setupGuide(root)){show();return;}if(skillsAllowed&&typeof EventEffects!=='undefined')EventEffects.renderField(root,EventEffects.recordDay());
   currentTeam().forEach((p,i)=>{if(!p||p.provisional)return;const slot=i+1,key=SK.id(SK.forPokemon(p)),cap=capabilities(p);
    if(!skillsAllowed&&!recordVisible('help'))return;
    const row=el('div',undefined,'pokemon-figma-row'),controls=el('div',undefined,'pokemon-figma-controls'),body=el('div',undefined,'pokemon-figma-body');row.dataset.actorId=p.id;row.append(pokemonHeading(p,slot),controls,body);

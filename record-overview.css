@@ -21,8 +21,11 @@
 #record .record-overview-circle{display:grid;place-items:center;flex:none;width:40px;height:40px;min-width:0;min-height:0;margin:0;padding:0;border:1px solid #bcbcbc;border-radius:50%;background:#fcfcfc;color:#555;box-shadow:0 1px 0 #888}
 .record-overview-icon{width:24px;height:24px;background:var(--overview-icon) center/contain no-repeat}
 .record-overview-exclamation{font-size:24px;font-weight:800;line-height:1;color:#ff7d61}
+#record :is(.record-rating h2,#action-skills .pokemon-section-name,#action-other .other-design-heading h3,#action-other summary:has(+ #shard-other-form)){
+ font-family:var(--mh-font);font-size:13px;font-weight:800
+}
 #record .record-rating{margin-top:13px}
-#record .record-rating h2{margin:0 0 14px;padding-left:9px;border-left:5px solid #ff7d61;color:#ff7d61;font-size:14px}
+#record .record-rating h2{margin:0 0 14px;padding-left:9px;border-left:5px solid #ff7d61;color:#ff7d61}
 .record-rating-controls{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #record .record-rating .record-rating-choice,.record-rating-list .record-rating-choice{display:flex;align-items:center;gap:12px;min-height:40px;margin:0;padding:4px 12px;border:1px solid #bcbcbc;border-radius:20px 6px 6px 20px;background:#fff;color:#080808;font-weight:800;box-shadow:none}
 .record-rating-choice img{display:block;flex:none;width:24px;height:24px}

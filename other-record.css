@@ -6,7 +6,7 @@
 }
 #record #action-other .other-design-heading h3{
  flex:none;display:flex;align-items:center;min-height:20px;margin:0;padding-left:6px;border-left:5px solid var(--other-accent);
- color:var(--other-accent);font-size:13px;font-weight:800;white-space:nowrap
+ color:var(--other-accent);white-space:nowrap
 }
 #record #action-other .other-design-heading .other-design-mode{
  min-width:0;width:clamp(92px,25vw,100px);height:22px;min-height:22px;margin:0;padding:0 3px;
