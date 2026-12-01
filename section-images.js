@@ -47,15 +47,17 @@ const SectionImages=(()=>{
   const d=definitions.find(d=>d[0]===key);if(!d)throw Error('画像の項目が見つかりません。');
   const [id,title,selector,kind]=d,root=document.querySelector(selector);if(!root)throw Error('対象のタブを表示してください。');
   const graph=/-week$|-month$/.test(id),section=root.closest('.card'),period=RangePicker.get(kind==='shard'?'shard-period':'period');
-  let label=period?C.displayDate(period[0])+(C.addDays(period[1],-1)===period[0]?'':' 〜 '+C.displayDate(C.addDays(period[1],-1))):'全期間';
-  if(id.endsWith('-week'))label=text(root.querySelector('.weekly-range'));
-  if(id.endsWith('-month'))label=text(section.querySelector('.calendar-month'));
+  const label=period?C.displayDate(period[0])+(C.addDays(period[1],-1)===period[0]?'':' 〜 '+C.displayDate(C.addDays(period[1],-1))):'全期間';
   const result=[];
   if(id==='candy-get')for(const select of document.querySelectorAll('#analysis-card select'))if(!select.closest('label').hidden)result.push({type:'text',text:text(select.closest('label').firstChild)+'：'+text(select.selectedOptions[0]),muted:true});
   const amount=id.endsWith('-breakdown')?root.querySelector('.summary-view-amount .total'):section?.querySelector('.heading-total');if(amount)result.push({type:'text',text:text(amount),bold:true,size:26});
   const controls=id==='candy-breakdown'?root.querySelector('#candy-breakdown-filters'):id==='shard-breakdown'?root.querySelector('#shard-record-filters'):id==='candy-types'?root.querySelector('.candy-source-switches'):section?.querySelector('.candy-source-switches');if(controls){const active=sources(controls);if(active.items.length)result.push(active);}
   if(id.endsWith('-breakdown')){result.push(...blocks(root));const rows=[...root.querySelectorAll('tbody tr')];if(rows.every(r=>/^0回$/.test(text(r.cells[1]))))result.push({type:'text',text:'この条件の記録はありません。',muted:true});}
-  else if(graph){for(const child of section.children)if(!child.matches('h3,.summary-section-head,.graph-detail,.heat-key,.calendar-month'))result.push(...blocks(child));}
+  else if(graph){
+   const chartPeriod=text(id.endsWith('-week')?root.querySelector('.weekly-range'):section.querySelector('.calendar-month'));
+   if(chartPeriod&&chartPeriod!==label)result.push({type:'text',text:chartPeriod,muted:true});
+   for(const child of section.children)if(!child.matches('h3,.summary-section-head,.graph-detail,.heat-key,.calendar-month'))result.push(...blocks(child));
+  }
   else{if(id==='candy-types')result.push(...blocks(document.querySelector('#candy-source-totals')));result.push(...blocks(root));}
   if(!result.length)result.push({type:'text',text:'この条件の記録はありません。',muted:true});
   return {title:(kind==='candy'?'アメ':'ゆめのかけら')+'｜'+title,period:label,blocks:result.some(block=>block.type==='pie')?result.filter(block=>block.type!=='sources'):result};
@@ -145,10 +147,13 @@ const SectionImages=(()=>{
  }
  function open(key){return exportScope(key,'single');}
 
- function init(){for(const [key,title,selector,kind,oldId] of definitions){const root=document.querySelector(selector);if(!root||root.closest('#summary,#shards'))continue;let head,b=oldId?document.getElementById(oldId):null;
-   if(key.endsWith('-breakdown')){head=el('div',undefined,'summary-section-head export-overview-heading');head.append(el('h3',title));root.before(head);}
-   else{const h=root.closest('.card').querySelector('h3');head=h.parentElement.classList.contains('summary-section-head')?h.parentElement:null;if(!head){head=el('div',undefined,'summary-section-head');h.before(head);head.append(h);}}
-   if(!b){b=el('button','画像');b.type='button';b.id='export-'+key;head.append(b);}b.classList.add('section-image-button');b.dataset.sectionImage=key;b.setAttribute('aria-label',(kind==='candy'?'アメ':'ゆめのかけら')+'：'+title+'の画像を作成');b.onclick=()=>open(key);
+ function init(){for(const [key,title,selector,kind,oldId] of definitions){
+   if(key.endsWith('-breakdown'))continue;
+   const root=document.querySelector(selector),h=root?.closest('.card')?.querySelector('h3');if(!h)continue;
+   let head=h.closest('.summary-section-head');if(!head){head=el('div',undefined,'summary-section-head');h.before(head);head.append(h);}
+   let b=oldId?document.getElementById(oldId):null;
+   if(!b){b=button('画像',()=>open(key));b.id='export-'+key;head.append(b);}else b.onclick=()=>open(key);
+   b.classList.add('section-image-button');b.dataset.sectionImage=key;b.setAttribute('aria-label',(kind==='candy'?'アメ':'ゆめのかけら')+'：'+title+'の画像を作成');
   }}
  return {init,capture,pages,open,exportScope,combined,definitions,readyFonts};
 })();
