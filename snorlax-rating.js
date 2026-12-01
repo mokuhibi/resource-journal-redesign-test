@@ -48,9 +48,14 @@ const SnorlaxRating=(()=>{
  function rankLabel(control,rank,fallback=''){
   control.replaceChildren();
   if(rank){
-   const icon=el('img');
-   icon.src='assets/snorlax-rating/'+rank.icon+'.svg';icon.alt='';icon.width=24;icon.height=24;
-   control.append(icon);
+   const namespace='http://www.w3.org/2000/svg';
+   const icon=document.createElementNS(namespace,'svg'),use=document.createElementNS(namespace,'use');
+   icon.setAttribute('class','record-rating-icon');
+   icon.setAttribute('viewBox','0 0 24 24');
+   icon.setAttribute('width','24');icon.setAttribute('height','24');
+   icon.setAttribute('aria-hidden','true');
+   use.setAttribute('href','#rating-icon-'+rank.icon);
+   icon.append(use);control.append(icon);
   }
   control.append(el('span',rank?.name??fallback));
  }

@@ -13,7 +13,7 @@ const ItemIcons=(()=>{
   svg.setAttribute('height','30');
   svg.setAttribute('aria-hidden','true');
   svg.style.color=Object.hasOwn(PokemonTypes.colors,type)?PokemonTypes.colors[type]:'black';
-  use.setAttribute('href','assets/items/'+name+'.svg#icon');
+  use.setAttribute('href',name==='pokemon-candy'?'#record-pokemon-candy-icon':'assets/items/'+name+'.svg#icon');
   svg.append(use);
   return svg;
  }

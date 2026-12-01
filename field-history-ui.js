@@ -20,11 +20,19 @@ const FieldHistoryUI=(()=>{
  }
  function keepClockField(day){if(manualDay&&manualField)manualDay=day;}
  function select(value,aria){const input=el('select');input.setAttribute('aria-label',aria);input.add(new Option('フィールドを選択',''));for(const f of FieldHistory.definitions)input.add(new Option(f.name,f.id));if(value&&!FieldHistory.fields.includes(value))input.add(new Option(value,value));input.value=value||'';return input;}
+ const iconFor=field=>fieldIcons[field.replace(/EX$/,'')];
+ function preloadIcon(){
+  const src=iconFor(context().field);
+  if(!src)return;
+  const link=el('link');
+  link.rel='preload';link.as='image';link.href=src;
+  document.head.append(link);
+ }
  function sync(){
   if(!ready)return;syncBar();const root=$('record-field-row'),date=recordDate(),day=Number.isFinite(date.getTime())?C.gameDay(date):'';if(manualDay&&manualDay!==day){manualDay='';manualField='';}const value=context(date);root.replaceChildren();
   const choice=select(value.field,'記録フィールド');choice.id='record-field';choice.className='record-event-field';root.append(choice);
   const hint=$('record-field-hint');hint.replaceChildren();hint.hidden=true;hint.style.display='none';
-  const info=FieldHistory.info(choice.value),icon=fieldIcons[choice.value.replace(/EX$/,'')];
+  const info=FieldHistory.info(choice.value),icon=iconFor(choice.value);
   bar.icon.style.visibility=icon?'visible':'hidden';
   bar.icon.style.setProperty('--field-icon',icon?'url("'+icon+'")':'none');
   bar.icon.style.backgroundColor=info.color;
@@ -114,5 +122,5 @@ const FieldHistoryUI=(()=>{
   TabIcons.add(camp,'camp');
   fieldRow.id='record-field-row';hint.id='record-field-hint';row.append(prev,dateTap,next,timeBox,icon,fieldRow,camp,...card.children);card.append(row,hint);bar={date:full,compact,time,now,dateInput,timeInput,icon,camp};ready=true;sync();
  }
- return {init,sync,syncBar,keepClockField,context,field,saved,open,showHistory};
+ return {init,sync,syncBar,preloadIcon,keepClockField,context,field,saved,open,showHistory};
 })();

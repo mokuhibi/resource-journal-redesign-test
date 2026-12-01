@@ -423,7 +423,9 @@ window.addEventListener('storage',e=>{if(e.key===KEY){blocked=true;notice('旧�
 // 朝4時やイベント期間が切り替わった場合も、開いたままの記録画面を更新します。
 let lastDay=C.gameDay(new Date());function syncRecordClock(){if(blocked)return;const now=new Date(),day=C.gameDay(now);if($('auto-now').checked){const value=C.localInput(now);if($('datetime').value!==value){$('datetime').value=value;FieldHistoryUI.syncBar();}}if(day!==lastDay){lastDay=day;if($('auto-now').checked){FieldHistoryUI.keepClockField(day);renderRecord();}renderSummary();renderHistory();ShardUI.renderSummary();}}
 setInterval(syncRecordClock,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncRecordClock();});window.addEventListener('pageshow',syncRecordClock);
-async function boot(){await load();if(blocked)return;ProfileForm.init();TeamUI.init();IndividualDev.init();RegistrationDesign.init();IndividualImportUI.init();MewUI.init();SkillUI.registration('');DateUI.init();FieldHistoryUI.init();NapIsland.init();SleepUI.initNavigation();SocialUI.init();$('history-date').value=C.gameDay(new Date());ShardUI.init();$('datetime').value=C.localInput();$('summary-date').value=C.gameDay(new Date());renderCatalog();render();DateUI.update();
+async function boot(){await load();if(blocked)return;
+ FieldHistoryUI.preloadIcon();
+ ProfileForm.init();TeamUI.init();IndividualDev.init();RegistrationDesign.init();IndividualImportUI.init();MewUI.init();SkillUI.registration('');DateUI.init();FieldHistoryUI.init();NapIsland.init();SleepUI.initNavigation();SocialUI.init();$('history-date').value=C.gameDay(new Date());ShardUI.init();$('datetime').value=C.localInput();$('summary-date').value=C.gameDay(new Date());renderCatalog();render();DateUI.update();
 
 // 期間の種類は維持し、カレンダー・位置分析を含む集計全体を再描画します。
 $('summary-today').onclick=()=>{$('summary-date').value=C.gameDay(new Date());renderSummary();};
