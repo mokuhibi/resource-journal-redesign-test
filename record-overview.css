@@ -44,8 +44,12 @@
 .record-rating-list .record-rating-choice[aria-pressed=true]{border-color:#ff7d61;background:#fff5ed}
 #record .record-rating .record-overview-circle{font-size:23px;font-weight:700;line-height:1}
 #record .record-rating button:disabled{opacity:.55}
-#analysis-switch{gap:6px}
-#analysis-switch button{min-width:0;white-space:nowrap;padding-inline:clamp(5px,2vw,14px)}
+#analysis-switch{--mh-accent:var(--main-tab-color)}
+body[data-main-tab=analysis] #analysis-switch.app-subtabs>button[data-analysis-view]{flex:1 1 auto;padding-inline:2px;font-size:clamp(11px,3.35vw,13px);font-weight:600}
+body[data-main-tab=analysis] #analysis-switch.app-subtabs>button[data-analysis-view][aria-selected=true]::after{inset-inline:0}
+#analysis-switch.app-subtabs .tab-icon{display:grid;place-items:center;width:20px;height:20px}
+#analysis-switch .record-overview-exclamation{color:inherit;font-size:20px}
+#analysis-switch .analysis-shard-icon{background:currentColor;-webkit-mask:url('assets/record-pokemon/skill-shard.svg') center/26px no-repeat;mask:url('assets/record-pokemon/skill-shard.svg') center/26px no-repeat}
 @media(max-width:359px){
  #record .record-date-row{grid-template-columns:14px minmax(0,1.1fr) 14px 38px 18px minmax(0,1fr) 22px}
  #record .record-bar-field-name{font-size:10px}

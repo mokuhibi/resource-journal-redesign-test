@@ -68,7 +68,14 @@ const SummaryPie=(()=>{
   for(const [view,label] of [['list','一覧'],['pie','円グラフ']]){const button=document.createElement('button');button.type='button';button.dataset.view=view;button.textContent=label;button.onclick=()=>show(view);controls.append(button);}
   const row=document.createElement('div');row.className='summary-view-head';
   if(key!=='pokemon-candy'){const amount=document.createElement('div');amount.className='summary-view-amount';for(const child of [host.querySelector?.(':scope > small'),host.querySelector?.(':scope > .total')])if(child)amount.append(child);row.append(amount);}
-  row.append(controls);host.insertBefore(row,key==='pokemon-candy'?host.firstChild:list);host.insertBefore(chart,list.nextSibling);drawPokemon(chart,items,key==='pokemon-candy');show(views[key]||'list');
+  if(key==='candy-sources'||key==='shard-sources'){
+   const actions=el('div',undefined,'summary-view-actions');
+   const candy=key==='candy-sources';
+   const image=button('画像',()=>SectionImages.open(candy?'candy-breakdown':'shard-breakdown'),'summary-overview-image');
+   image.setAttribute('aria-label',(candy?'アメ':'ゆめのかけら')+'の分析画像を作成');
+   actions.append(image,controls);row.append(actions);
+  }else row.append(controls);
+  host.insertBefore(row,key==='pokemon-candy'?host.firstChild:list);host.insertBefore(chart,list.nextSibling);drawPokemon(chart,items,key==='pokemon-candy');show(views[key]||'list');
  }
  return {attach,pokemonGroups,draw};
 })();

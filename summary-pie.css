@@ -1,5 +1,9 @@
 .summary-view-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin:8px 0 12px}
 .summary-view-amount{min-width:0}
+.summary-view-actions{display:flex;align-items:center;flex:none;gap:4px}
+:is(#summary,#shards) .summary-view-actions>.summary-overview-image{padding:6px 8px;font-size:12px;white-space:nowrap}
+:is(#summary,#shards) .summary-view-amount .total .quantity{white-space:normal;overflow-wrap:anywhere}
+
 .summary-view-amount>small{display:block;margin-bottom:3px}
 .summary-view-head .heading-total{white-space:normal}
 #summary #candy-list .summary-view-head .heading-total{margin-left:0}

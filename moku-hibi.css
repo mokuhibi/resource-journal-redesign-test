@@ -324,12 +324,12 @@ textarea[placeholder]:placeholder-shown{align-content:center}
 #backup-last-at{font-size:13px;text-align:right;overflow-wrap:anywhere}
 
 /* Screen tabs, period controls, and graph filters have different roles. */
-:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds)){display:flex;align-items:center;gap:4px;border:0;border-bottom:1px solid var(--mh-border);border-radius:0;background:none;padding:0;margin:0 0 16px;box-shadow:none}
-:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds))>button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 1 auto;min-width:0;min-height:44px;margin:0;padding:8px 9px;border:0;border-radius:0;background:none;color:var(--mh-muted);font-size:13px;line-height:1.5;white-space:nowrap;box-shadow:none}
-:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds))>button:is([aria-selected=true],[aria-pressed=true]){font-weight:600;color:var(--mh-accent);background:none}
-:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds))>button::after{content:none}
-:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds))>button:is([aria-selected=true],[aria-pressed=true])::after{content:'';position:absolute;bottom:-1px;left:9px;right:9px;height:2px;background:var(--mh-accent)}
-:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch) .tab-icon{position:static;width:16px;height:16px;opacity:1;flex:none}
+:is(:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds)),#analysis-switch){display:flex;align-items:center;gap:4px;border:0;border-bottom:1px solid var(--mh-border);border-radius:0;background:none;padding:0;margin:0 0 16px;box-shadow:none}
+:is(:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds)),#analysis-switch)>button{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 1 auto;min-width:0;min-height:44px;margin:0;padding:8px 9px;border:0;border-radius:0;background:none;color:var(--mh-muted);font-size:13px;line-height:1.5;white-space:nowrap;box-shadow:none}
+:is(:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds)),#analysis-switch)>button:is([aria-selected=true],[aria-pressed=true]){font-weight:600;color:var(--mh-accent);background:none}
+:is(:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds)),#analysis-switch)>button::after{content:none}
+:is(:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch:not(.sleep-history-periods):not(.sleep-rounds)),#analysis-switch)>button:is([aria-selected=true],[aria-pressed=true])::after{content:'';position:absolute;bottom:-1px;left:9px;right:9px;height:2px;background:var(--mh-accent)}
+:is(:is(#record,#sleep,#history,#team,#settings) :is(.app-subtabs,.team-switch,.sleep-switch),#analysis-switch) .tab-icon{position:static;width:16px;height:16px;opacity:1;flex:none}
 :is(#summary,#shards,#history,#sleep,#sleep-editor) :is(.period-picker .period-quick-buttons:not(.sleep-switch),.sleep-history-periods){display:flex;align-items:center;gap:0;border:0;background:none;border-radius:var(--mh-radius);padding:0;margin:8px 0;box-shadow:none}
 :is(#summary,#shards,#history,#sleep,#sleep-editor) :is(.period-picker .period-quick-buttons:not(.sleep-switch),.sleep-history-periods)>button{min-height:44px;margin:0;padding:8px 10px;border:1px solid var(--mh-border);border-radius:0;background:var(--mh-surface);color:var(--mh-muted);font-size:13px}
 :is(#summary,#shards,#history,#sleep,#sleep-editor) :is(.period-picker .period-quick-buttons:not(.sleep-switch),.sleep-history-periods)>button+button{border-left:0}
@@ -665,9 +665,6 @@ body .tabs button:not(:last-child) .tab-label::after{content:'';position:absolut
 }
 #bottom-actions #record-history-button{position:absolute;right:18px;top:6px;display:flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:38px;min-height:38px;margin:0;padding:5px;border:1px solid #aaa;border-radius:50%;background:#fff;color:#242424;box-shadow:0 2px 3px #0005}
 #bottom-actions #record-history-button svg{width:25px;height:25px}
-#analysis-switch{display:flex;gap:8px;margin:0 0 16px}
-#analysis-switch button{min-height:40px;padding:6px 14px;border-color:var(--mh-border);background:#fff;font-size:13px}
-#analysis-switch button[aria-selected=true]{border-color:#00D3F3;color:#009fb9;font-weight:700}
 
 body .journal-period-header{
  position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;justify-content:space-between;gap:4px;
