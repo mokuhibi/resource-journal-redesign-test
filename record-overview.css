@@ -20,8 +20,9 @@
 .record-overview-metric{
  display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:4px;
  box-sizing:border-box;min-height:42px;padding-right:clamp(8px,3.5vw,15px);
- border:1px solid #bcbcbc;border-radius:6px;background:#fff;color:#050505
+ border:1px solid #bcbcbc;border-radius:999px;background:#fff;color:#050505
 }
+#record #today-total .record-overview-metric>.record-overview-circle{position:relative;z-index:1;margin-inline-start:-1px}
 .record-overview-metric[data-metric=shards]{grid-column:1/-1}
 .record-overview-metric strong{
  text-align:right;font-size:clamp(14px,5vw,21px);font-weight:800;line-height:1.4;
