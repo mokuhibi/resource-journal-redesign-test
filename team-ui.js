@@ -1,7 +1,7 @@
 // 編成内の表示状態だけを管理。保存する個体・編成・履歴の形式は変えません。
 const TeamUI=(()=>{
  let drag=null,suppressClick=false;
- let view='team',editing=false,editOrigin='roster',registerEntry='';let columns=4,rosterView='skills',rosterSort='dex-asc',combinedPage=0,selectedSlot=null,assigning=false;
+ let view='team',editing=false,editOrigin='roster',registerEntry='';let columns=4,rosterView='skills',rosterSort='dex-asc',combinedPage=0,combinedWidth=0,combinedResizeFrame=0,selectedSlot=null,assigning=false;
  const sortModes=[['dex-asc','図鑑▲'],['dex-desc','図鑑▼'],['level-asc','Lv▲'],['level-desc','Lv▼']];
  const typeNames={normal:'ノーマル',fire:'ほのお',water:'みず',electric:'でんき',grass:'くさ',ice:'こおり',fighting:'かくとう',poison:'どく',ground:'じめん',flying:'ひこう',psychic:'エスパー',bug:'むし',rock:'いわ',ghost:'ゴースト',dragon:'ドラゴン',dark:'あく',steel:'はがね',fairy:'フェアリー'};
  // 表示専用。個体IDや保存された名前・スキルは変更しない。
@@ -22,7 +22,16 @@ const TeamUI=(()=>{
  // Saved lineups use IDs only; current and saved slots are copied independently.
  const savedTeam=i=>state.savedTeams?.[i]||{name:'チーム'+(i+1),team:null};
  function saveTeam(i,changes,refresh=true){const savedTeams=Array.from({length:8},(_,n)=>state.savedTeams?.[n]||null);savedTeams[i]={...savedTeam(i),...changes};return commit({...state,savedTeams},'チームを保存',refresh);}
- function useTeam(i){const saved=savedTeam(i);if(!saved.team)return false;return commit({...state,team:[...saved.team]},'編成を保存');}
+ function activeSavedTeam(){
+  const index=state.settings.activeSavedTeam;
+  if(!Number.isInteger(index)||index<0||index>=8)return null;
+  return savedTeam(index).team?.every((id,slot)=>id===state.team[slot])?index:null;
+ }
+ function useTeam(i){
+  const saved=savedTeam(i);
+  if(!saved.team)return false;
+  return commit({...state,team:[...saved.team],settings:{...state.settings,activeSavedTeam:i}},'編成を保存');
+ }
  function saveCurrent(i){if(savedTeam(i).team&&!confirm(savedTeam(i).name+'を現在のチームで上書きしますか？'))return false;return saveTeam(i,{team:[...state.team]});}
  function renderSavedTeams(){
   $('save-current-team').onclick=()=>AppPanels.open('チームの保存先',body=>{const choices=el('div',undefined,'team-save-choices');for(let i=0;i<8;i++)choices.append(button(savedTeam(i).name||'チーム'+(i+1),async()=>{if(await saveCurrent(i))AppPanels.close();}));body.append(choices);});
@@ -43,6 +52,7 @@ const TeamUI=(()=>{
   $('pokemon-individual-detail').hidden=view!=='detail'||editing;
   $('individual-editor').hidden=!editing;
   $('team-combined').hidden=view!=='team'||editing;
+  if(view==='team'&&!editing)positionCombinedTrack();
   $('team-action-buttons').hidden=view!=='team'||editing||document.body.dataset.mainTab!=='team';
   for(const b of document.querySelectorAll('[data-team-view]')){b.setAttribute('aria-selected',String(b.dataset.teamView===view));b.tabIndex=b.dataset.teamView===view?0:-1;}
   syncEntry();
@@ -81,50 +91,72 @@ const TeamUI=(()=>{
  const combinedTeam=page=>page===0?state.team:(savedTeam(page-1).team||Array(5).fill(null));
  function compactCard(p,mode){
   const card=el('div',undefined,'box-compact-card box-compact-'+mode);
-  if(!p)return card;
+  const body=el('div',undefined,'box-compact-body');
+  if(!p){card.classList.add('box-compact-empty');card.append(body);return card;}
   typeBorder(card,p);
-  const species=C.speciesName(p.species)||'未確認',lv=level(p),skill=SK.name(SK.forPokemon(p)),skillLv=p.profile?.skillLevel??p.importedIndividual?.mainSkillLevel;
-  const levelRow=el('div',undefined,'box-compact-level-row');if(lv!==null)levelRow.append(el('small','Lv.'+lv,'box-compact-level'));
-  const type=card.dataset.pokemonTypeLabel?el('small',card.dataset.pokemonTypeLabel,'box-compact-type'):null;
-  if(mode==='box')card.append(levelRow);
-  if(type)card.append(type);
-  card.append(el('span',species,'box-compact-name'));
-  if(SK.forPokemon(p)){
-   const row=el('div',undefined,'box-compact-skill-row'),icon=el('span',undefined,'box-compact-skill-icon'),[file,color]=SkillActions.appearance(p);
-   icon.style.setProperty('--card-skill-icon',`url("assets/record-pokemon/${file}.svg")`);icon.style.backgroundColor=color;row.title=skill;row.append(icon);
-   if(Number(skillLv)>0)row.append(el('small','Lv.'+skillLv,'box-compact-skill-level'));
-   card.append(row);
+  const species=C.speciesName(p.species),lv=level(p),skill=SK.forPokemon(p),skillLv=p.profile?.skillLevel??p.importedIndividual?.mainSkillLevel;
+  const levelRow=el('div',undefined,'box-compact-level-row');
+  if(lv!==null){const text=el('small',undefined,'box-compact-level');text.append(el('span','Lv.'),document.createTextNode(String(lv)));levelRow.append(text);}
+  const type=el('div',undefined,'box-compact-type-row');
+  if(card.dataset.pokemonTypeLabel)type.append(el('small',card.dataset.pokemonTypeLabel,'box-compact-type'));
+  const skillRow=el('div',undefined,'box-compact-skill-row');
+  if(skill){
+   const icon=el('span',undefined,'box-compact-skill-icon'),[file,color]=SkillActions.appearance(p);
+   icon.style.setProperty('--card-skill-icon',`url("assets/record-pokemon/${file}.svg")`);icon.style.backgroundColor=color;skillRow.title=SK.name(skill);skillRow.append(icon);
   }
-  const ingredients=(p.importedIndividual?.ingredients||[]).filter(Boolean);
-  if(ingredients.length){const row=el('div',undefined,'box-compact-ingredients');for(const item of ingredients.slice(0,3)){
+  if(Number(skillLv)>0)skillRow.append(el('small','Lv.'+skillLv,'box-compact-skill-level'));
+  const ingredients=el('div',undefined,'box-compact-ingredients');
+  for(const item of Array.from({length:3},(_,i)=>p.importedIndividual?.ingredients?.[i])){
+   const slot=el('span',undefined,'box-compact-ingredient-slot');ingredients.append(slot);
+   if(!item)continue;
    const key=Object.entries(IndividualImportMaps.ingredients).find(([english,japanese])=>/^[a-z]+$/.test(english)&&japanese===item)?.[0];
    const file=item==='ひとくちナッツ'?'Nuts':key==='soy'?'Soybean':key?key[0].toUpperCase()+key.slice(1):null;
-   if(file){const img=el('img');img.className='box-compact-ingredient';img.src='assets/ingredients/'+file+'.svg';img.alt=item;row.append(img);}
-   else{const fallback=el('span',item,'box-compact-ingredient-fallback');fallback.title=item;row.append(fallback);}
-  }card.append(row);}
+   if(file){const img=el('img');img.className='box-compact-ingredient';img.src='assets/ingredients/'+file+'.svg';img.alt=item;slot.append(img);}
+   else{const fallback=el('span',item,'box-compact-ingredient-fallback');fallback.title=item;slot.append(fallback);}
+  }
+  const specialtyRow=el('div',undefined,'box-compact-specialty-row');
   const specialty=({berry:'きのみ',ingredient:'食材',skill:'スキル',all:'オール'})[pokemonSpecialties[p.species]];
-  if(specialty){const badge=el('small',specialty,'box-compact-specialty');PokemonTypes.applySpecialty(badge,pokemonSpecialties[p.species]);card.append(badge);}
-  if(mode==='team')card.append(levelRow);
-  card.append(el('small',p.nickname?.trim()||species,'box-compact-nickname'));
+  if(specialty){const badge=el('small',specialty,'box-compact-specialty');PokemonTypes.applySpecialty(badge,pokemonSpecialties[p.species]);specialtyRow.append(badge);}
+  body.append(type,el('span',species,'box-compact-name'),skillRow,ingredients,specialtyRow);
+  const nickname=el('small',p.nickname?.trim(),'box-compact-nickname');
+  if(mode==='team')card.append(body,levelRow,nickname);
+  else card.append(levelRow,body,nickname);
   return card;
+ }
+ function positionCombinedTrack(){
+  const track=$('team-combined-track');
+  if(!track?.clientWidth)return;
+  combinedWidth=track.clientWidth;
+  const left=combinedWidth*combinedPage;
+  if(Math.abs(track.scrollLeft-left)>1)track.scrollLeft=left;
+ }
+ function renderCombinedHeader(){
+  const header=$('team-combined-name'),page=combinedPage;
+  header.replaceChildren();
+  if(page===0){header.append(el('span','現在のチーム'),button('保存',()=>$('save-current-team').click(),'team-combined-save'));return;}
+  const saved=savedTeam(page-1),input=el('input');
+  input.type='text';input.value=saved.name||'チーム'+page;input.setAttribute('aria-label','保存済みチーム'+page+'の名前');
+  input.onchange=async()=>{if(await saveTeam(page-1,{name:input.value},false))$('team-combined-dots').children[page].setAttribute('aria-label',(input.value||'チーム'+page)+'を表示');};
+  const apply=button('このチームに変更',()=>useTeam(page-1),'team-combined-apply');
+  apply.disabled=!saved.team||activeSavedTeam()===page-1;
+  header.append(input,apply);
  }
  function renderCombined(){
   const track=$('team-combined-track'),box=$('team-combined-box'),dots=$('team-combined-dots');if(!track)return;
   track.replaceChildren();dots.replaceChildren();
   for(let page=0;page<9;page++){
-   const wrap=el('section',undefined,'team-combined-page'),head=el('div',undefined,'team-combined-name');
-   if(page===0){head.append(el('span','現在のチーム'));const save=button('保存',()=>$('save-current-team').click());save.className='team-combined-save';head.append(save);}
-   else{const input=el('input');input.type='text';input.value=savedTeam(page-1).name||'チーム'+page;input.setAttribute('aria-label','保存済みチーム'+page+'の名前');input.onchange=()=>saveTeam(page-1,{name:input.value},false);head.append(input);}
+   const wrap=el('section',undefined,'team-combined-page');
    const slots=el('div',undefined,'team-combined-slots'),team=combinedTeam(page);
    for(let i=0;i<5;i++){
     const p=state.pokemon.find(p=>p.id===team[i]),slot=button('',()=>{selectedSlot=selectedSlot?.page===page&&selectedSlot.slot===i?null:{page,slot:i};renderCombinedSelection();},'team-combined-slot');
     slot.dataset.page=String(page);slot.dataset.slot=String(i);slot.setAttribute('aria-label',(page===0?'現在のチーム':savedTeam(page-1).name)+' '+(i===0?'1R':i+1)+'枠 '+(p?label(p):'空き枠'));
     slot.append(el('span',i===0?'1R':String(i+1),'team-combined-slot-number'),compactCard(p,'team'));slots.append(slot);
    }
-   wrap.append(head,slots);track.append(wrap);
+   wrap.append(slots);track.append(wrap);
    const dot=button('',()=>{track.scrollTo({left:track.clientWidth*page,behavior:'smooth'});},'team-combined-dot');dot.setAttribute('aria-label',(page===0?'現在のチーム':savedTeam(page-1).name)+'を表示');dots.append(dot);
   }
-  combinedPage=Math.min(combinedPage,8);track.scrollLeft=track.clientWidth*combinedPage;
+  positionCombinedTrack();
+  renderCombinedHeader();
   $('team-combined-count').textContent=String(state.pokemon.length);
   const query=normalize($('roster-search').value);box.replaceChildren();
   for(const p of state.pokemon.filter(p=>!query||[p.species,C.speciesName(p.species),p.nickname].some(v=>normalize(v||'').includes(query)))){
@@ -149,7 +181,7 @@ const TeamUI=(()=>{
   if(other===slot){selectedSlot=null;renderCombinedSelection();return;}
   if(other>=0)team[other]=team[slot]||null;
   team[slot]=p.id;assigning=true;
-  try{const saved=page===0?await commit({...state,team},'編成を保存しました。'):await saveTeam(page-1,{team});if(saved){selectedSlot=null;renderCombined();}}
+  try{const saved=page===0?await commit({...state,team,settings:{...state.settings,activeSavedTeam:null}},'編成を保存しました。'):await saveTeam(page-1,{team});if(saved){selectedSlot=null;renderCombined();}}
   finally{assigning=false;}
  }
  function reorder(id,beforeId){
@@ -170,10 +202,30 @@ const TeamUI=(()=>{
  function init(){
   IndividualDetail.init();
   const combined=el('div',undefined,'team-combined');combined.id='team-combined';
-  const teamHeading=el('h2',undefined,'team-combined-heading');teamHeading.append(el('span','チーム編成'));
+  combinedPage=(activeSavedTeam()??-1)+1;
+  const teamHeading=el('div',undefined,'team-combined-heading team-combined-team-header'),teamName=el('div',undefined,'team-combined-name');
+  teamName.id='team-combined-name';
+  teamHeading.append(el('h2','チーム編成'),teamName);
   const track=el('div',undefined,'team-combined-track');track.id='team-combined-track';track.setAttribute('aria-label','現在のチームと保存済みチーム');
   const dots=el('div',undefined,'team-combined-dots');dots.id='team-combined-dots';
-  track.addEventListener('scroll',()=>{const page=Math.max(0,Math.min(8,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));if(page!==combinedPage){combinedPage=page;selectedSlot=null;renderCombinedSelection();}});
+  function resizeTrack(){
+   if(!track.clientWidth||track.clientWidth===combinedWidth)return;
+   cancelAnimationFrame(combinedResizeFrame);
+   track.style.scrollSnapType='none';
+   positionCombinedTrack();
+   combinedResizeFrame=requestAnimationFrame(()=>{
+    positionCombinedTrack();
+    track.style.removeProperty('scroll-snap-type');
+    combinedResizeFrame=0;
+   });
+  }
+  new ResizeObserver(resizeTrack).observe(track);
+  track.addEventListener('scroll',()=>{
+   if(!track.clientWidth||combinedResizeFrame)return;
+   if(track.clientWidth!==combinedWidth){resizeTrack();return;}
+   const page=Math.max(0,Math.min(8,Math.round(track.scrollLeft/combinedWidth)));
+   if(page!==combinedPage){combinedPage=page;selectedSlot=null;renderCombinedHeader();renderCombinedSelection();}
+  });
   const boxHeading=el('h2',undefined,'team-combined-heading');boxHeading.append(el('span','ボックス'),el('span',undefined,'team-combined-count'));boxHeading.lastChild.id='team-combined-count';
   const searchWrap=el('div',undefined,'team-combined-search');searchWrap.hidden=true;searchWrap.append($('roster-search').closest('label'));
   const box=el('div',undefined,'team-combined-box');box.id='team-combined-box';
